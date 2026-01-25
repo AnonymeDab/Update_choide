@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script type="text/javascript" src="https://cdn.emailjs.com/dist/email.min.js"></script>
+  <script>
+    (function(){
+      emailjs.init("zu7wreF2cdUHqhcxS"); // Ma cle public
+    })();
+</script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <title>Proposer une prestation</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <h1>🤝 Proposer une prestation</h1>
+  <p style="text-align: center;">Remplis ce formulaire pour proposer tes services à la communauté étudiante.</p>
+
+  <main style="max-width: 600px; margin: 0 auto; padding: 2rem;">
+    <form action="/proposer" method="POST" class="proposer-form">
+      <label>Nom : <input type="text" name="nom" required /></label><br/><br/>
+      <label>Email : <input type="email" name="email" required /></label><br/><br/>
+      <label>Compétences : <input type="text" name="competence" required /></label><br/><br/>
+      <label>Disponibilité : <input type="text" name="dispo" required /></label><br/><br/>
+      <label>Promotion : <input type="text" name="niveau" required /></label><br/><br/>
+      <label>Titre du service : <input type="text" name="titre" required></label><br/><br/>
+      <label>Contact (numéro de téléphone) : <input type="text" name="contact" required></label><br/><br/>
+      <label>Description :
+        <textarea name="description" rows="4" required class="desc-textarea"></textarea>
+      </label><br/><br/>
+      <label>Catégorie :
+        <select name="categorie" required>
+          <option value="">Choisir une catégorie</option>
+          <option value="cours">Cours particuliers</option>
+          <option value="depannage">Dépannage informatique</option>
+          <option value="design">Design graphique</option>
+          <option value="traduction">Traduction & relecture</option>
+        </select>
+      </label><br/><br/>
+      <button type="submit" class="btn">Proposer mon service</button>
+    </form>
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <% if (typeof success !== "undefined") { %>
+  <div class="success"><%= success %></div>
+  <% } %>
+  <% if (typeof errors !== "undefined" && errors.length > 0) { %>
+  <ul class="error">
+    <% errors.forEach(function(error) { %>
+      <li><%= error.msg %></li>
+    <% }); %>
+  </ul>
+  <% } %>
+
+<script>
+  document.getElementById("propositionForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const form = this;
+    const data = Object.fromEntries(new FormData(form).entries());
+
+    // ✅ Envoie l'email via EmailJS
+    emailjs.send("service_3ptka06", "template_t9hzjba", {
+      nom: data.nom,
+      competence: data.competence,
+      dispo: data.dispo,
+      niveau: data.niveau,
+      email: data.email,
+      categorie: data.categorie
+    }).then(function(response) {
+      alert("Merci ! Ta candidature a été envoyée à l’équipe.");
+      form.reset();
+      window.location.href = "merci.html"; // redirection après envoi
+    }, function(error) {
+      alert("Erreur lors de l'envoi. Réessaie plus tard.");
+      console.log(error);
+    });
+
+    // Optionnel : sauvegarder localement pour debug
+    /*
+    let existants = JSON.parse(localStorage.getItem(data.categorie)) || [];
+    existants.push(data);
+    localStorage.setItem(data.categorie, JSON.stringify(existants));
+    */
+  });
+
+
+
+  // Définir un "admin" simulé (dans une vraie version ce serait via un login sécurisé)
+const estAdmin = localStorage.getItem("admin") === "true";
+
+if (estAdmin) {
+  const navLinks = document.getElementById("navLinks");
+  const adminLink = document.createElement("li");
+  adminLink.innerHTML = `<a href="admin.html">Admin 🔒</a>`;
+  navLinks.appendChild(adminLink);
+}
+</script>
+</body>
+</html>
