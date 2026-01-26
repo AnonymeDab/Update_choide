@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= proposition.titre %> | ChouAide</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="bg-gray-50">
+  <%- include('partials/header') %>
+
+  <!-- Breadcrumb -->
+  <div class="bg-white border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex items-center gap-2 text-gray-600">
+        <a href="/" class="hover:text-sky-600">Accueil</a>
+        <i class="fas fa-chevron-right"></i>
+        <a href="/services" class="hover:text-sky-600">Services</a>
+        <i class="fas fa-chevron-right"></i>
+        <span class="text-gray-900"><%= proposition.titre %></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Left Column: Service Details -->
+      <div class="lg:col-span-2">
+        <!-- Category Badge & Title -->
+        <div class="mb-4">
+          <span class="badge badge-primary mb-3"><%= proposition.categorie %></span>
+          <h1 class="text-4xl font-bold text-gray-900 mb-2 animate-slide-up">
+            <%= proposition.titre %>
+          </h1>
+          <div class="flex items-center gap-4 text-gray-600 mb-4">
+            <span><i class="fas fa-eye"></i> <%= proposition.views || 0 %> vues</span>
+            <span><i class="fas fa-calendar"></i> <%= new Date(proposition.createdAt).toLocaleDateString('fr-FR') %></span>
+          </div>
+        </div>
+
+        <!-- User Card -->
+        <div class="card mb-6">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <img 
+                src="<%= (proposition.userId.profile && proposition.userId.profile.avatar) ? proposition.userId.profile.avatar : 'https://via.placeholder.com/64' %>" 
+                alt="<%= proposition.userId.username %>"
+                class="w-16 h-16 rounded-full border-2 border-sky-600"
+              >
+              <div>
+                <h3 class="text-xl font-bold text-gray-900">
+                  <%= proposition.userId.username %>
+                </h3>
+                <p class="text-gray-600">
+                  <% if (proposition.userId.profile && proposition.userId.profile.bio) { %>
+                    <%= proposition.userId.profile.bio %>
+                  <% } else { %>
+                    Membre depuis <%= new Date(proposition.userId.createdAt).toLocaleDateString('fr-FR') %>
+                  <% } %>
+                </p>
+              </div>
+            </div>
+            <a href="/user/<%= proposition.userId._id %>/stats" class="btn btn-secondary">
+              Voir profil
+            </a>
+          </div>
+        </div>
+
+        <!-- Rating & Reviews Summary -->
+        <div class="card mb-6">
+          <h2 class="text-2xl font-bold text-gray-900 mb-4">Avis</h2>
+          <div class="flex items-center gap-4">
+            <div>
+              <div class="flex text-yellow-400 mb-2">
+                <% for (let i = 0; i < 5; i++) { %>
+                  <% if (i < Math.round(avgRating)) { %>
+                    <i class="fas fa-star"></i>
+                  <% } else if (i < avgRating && avgRating % 1 !== 0) { %>
+                    <i class="fas fa-star-half-alt"></i>
+                  <% } else { %>
+                    <i class="far fa-star"></i>
+                  <% } %>
+                <% } %>
+              </div>
+              <p class="font-bold text-gray-900">
+                <%= avgRating.toFixed(1) %>★ sur 5
+              </p>
+            </div>
+            <p class="text-gray-600">
+              Basé sur <strong><%= reviewCount %></strong> avis
+            </p>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="card mb-6">
+          <h2 class="text-2xl font-bold text-gray-900 mb-4">Description</h2>
+          <p class="text-gray-700 leading-relaxed whitespace-pre-line">
+            <%= proposition.description %>
+          </p>
+        </div>
+
+        <!-- Details -->
+        <div class="card mb-6">
+          <h2 class="text-2xl font-bold text-gray-900 mb-4">Détails</h2>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="p-4 bg-gray-50 rounded-lg">
+              <p class="text-gray-600 text-sm">Niveau</p>
+              <p class="text-lg font-bold text-gray-900"><%= proposition.niveau %></p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg">
+              <p class="text-gray-600 text-sm">Disponibilité</p>
+              <p class="text-lg font-bold text-gray-900"><%= proposition.dispo %></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reviews Section -->
+        <div class="card">
+          <h2 class="text-2xl font-bold text-gray-900 mb-6">Avis des utilisateurs</h2>
+          
+          <% if (reviews && reviews.length > 0) { %>
+            <div class="space-y-6">
+              <% reviews.forEach(review => { %>
+                <div class="border-b border-gray-200 pb-6 last:border-b-0">
+                  <div class="flex items-start justify-between mb-3">
+                    <div class="flex items-center gap-3">
+                      <img 
+                        src="<%= review.userId.avatar || 'https://via.placeholder.com/40' %>" 
+                        alt="<%= review.userId.username %>"
+                        class="w-10 h-10 rounded-full"
+                      >
+                      <div>
+                        <p class="font-bold text-gray-900"><%= review.userId.username %></p>
+                        <p class="text-gray-600 text-sm">
+                          <%= new Date(review.createdAt).toLocaleDateString('fr-FR') %>
+                        </p>
+                      </div>
+                    </div>
+                    <div class="flex text-yellow-400">
+                      <% for (let i = 0; i < review.rating; i++) { %>
+                        <i class="fas fa-star"></i>
+                      <% } %>
+                      <% for (let i = review.rating; i < 5; i++) { %>
+                        <i class="far fa-star"></i>
+                      <% } %>
+                    </div>
+                  </div>
+                  <p class="text-gray-700"><%= review.comment %></p>
+                  <div class="mt-3 flex gap-4">
+                    <button class="text-sm text-gray-600 hover:text-gray-900 transition">
+                      <i class="fas fa-thumbs-up mr-1"></i> Utile (<%= review.helpful || 0 %>)
+                    </button>
+                    <button class="text-sm text-gray-600 hover:text-gray-900 transition">
+                      <i class="fas fa-thumbs-down mr-1"></i> Pas utile (<%= review.unhelpful || 0 %>)
+                    </button>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+          <% } else { %>
+            <p class="text-gray-600 text-center py-8">
+              Aucun avis pour le moment. Soyez le premier à noter ce service!
+            </p>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Right Column: Sidebar -->
+      <div class="lg:col-span-1">
+        <!-- Price Card (Sticky) -->
+        <div class="card sticky top-24 animate-slide-up">
+          <div class="mb-6">
+            <p class="text-gray-600 text-sm mb-2">Prix</p>
+            <p class="text-5xl font-bold text-sky-600"><%= proposition.prix %>€</p>
+            <p class="text-gray-600 text-sm mt-2">par heure</p>
+          </div>
+
+          <% if (user && user._id.toString() === proposition.userId._id.toString()) { %>
+            <!-- Owner Actions -->
+            <div class="space-y-2">
+              <a href="/service/<%= proposition._id %>/edit" class="btn btn-primary w-full">
+                <i class="fas fa-edit mr-2"></i> Modifier
+              </a>
+              <button onclick="deleteService('<%= proposition._id %>')" class="btn btn-danger w-full">
+                <i class="fas fa-trash mr-2"></i> Supprimer
+              </button>
+            </div>
+          <% } else if (user) { %>
+            <!-- User Actions -->
+            <div class="space-y-2">
+              <button class="btn btn-primary w-full" onclick="contactService('<%= proposition._id %>')">
+                <i class="fas fa-envelope mr-2"></i> Contacter
+              </button>
+            </div>
+          <% } else { %>
+            <!-- Not Logged In -->
+            <div class="space-y-2">
+              <a href="/login" class="btn btn-primary w-full">
+                <i class="fas fa-sign-in-alt mr-2"></i> Connexion requise
+              </a>
+            </div>
+          <% } %>
+
+          <!-- Share Buttons -->
+          <div class="mt-6 pt-6 border-t border-gray-200">
+            <p class="text-gray-600 text-sm mb-3">Partager</p>
+            <div class="flex gap-3">
+              <button class="flex-1 p-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">
+                <i class="fab fa-facebook"></i>
+              </button>
+              <button class="flex-1 p-2 bg-sky-500 text-white rounded hover:bg-sky-600 transition">
+                <i class="fab fa-twitter"></i>
+              </button>
+              <button class="flex-1 p-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition">
+                <i class="fas fa-link"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Review Card -->
+        <% if (user && user._id.toString() !== proposition.userId._id.toString()) { %>
+          <div class="card mt-6">
+            <h3 class="text-lg font-bold text-gray-900 mb-4">Ajouter un avis</h3>
+            <form id="reviewForm" method="POST" action="/service/<%= proposition._id %>/review">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              
+              <!-- Rating -->
+              <div class="mb-4">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Note</label>
+                <div class="flex gap-2 text-3xl" id="ratingStars">
+                  <% for (let i = 1; i <= 5; i++) { %>
+                    <button 
+                      type="button" 
+                      data-rating="<%= i %>"
+                      class="text-gray-300 hover:text-yellow-400 transition cursor-pointer"
+                      onclick="selectRating(<%= i %>)"
+                    >
+                      <i class="fas fa-star"></i>
+                    </button>
+                  <% } %>
+                </div>
+                <input type="hidden" name="rating" id="rating" value="0" required>
+              </div>
+
+              <!-- Comment -->
+              <div class="mb-4">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Commentaire</label>
+                <textarea 
+                  name="comment" 
+                  rows="4" 
+                  placeholder="Partagez votre expérience..." 
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
+                ></textarea>
+              </div>
+
+              <!-- Submit -->
+              <button type="submit" class="btn btn-primary w-full">
+                <i class="fas fa-paper-plane mr-2"></i> Envoyer l'avis
+              </button>
+            </form>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <%- include('partials/footer') %>
+
+  <script src="/interactions.js"></script>
+  <script>
+    function selectRating(rating) {
+      document.getElementById('rating').value = rating;
+      
+      // Update stars display
+      const stars = document.querySelectorAll('#ratingStars button');
+      stars.forEach(star => {
+        const starRating = parseInt(star.dataset.rating);
+        if (starRating <= rating) {
+          star.classList.remove('text-gray-300');
+          star.classList.add('text-yellow-400');
+        } else {
+          star.classList.add('text-gray-300');
+          star.classList.remove('text-yellow-400');
+        }
+      });
+    }
+
+    function deleteService(id) {
+      if (confirm('Êtes-vous sûr de vouloir supprimer ce service?')) {
+        fetch(`/service/${id}`, {
+          method: 'DELETE',
+          headers: {
+            'X-CSRF-Token': document.querySelector('[name="_csrf"]')?.value
+          }
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            showToast('Service supprimé!', 'success');
+            setTimeout(() => window.location.href = '/services', 1500);
+          } else {
+            showToast(data.message, 'error');
+          }
+        });
+      }
+    }
+
+    function contactService(id) {
+      showToast('Fonctionnalité de contact bientôt disponible!', 'info');
+    }
+
+    // Handle review form submission
+    document.getElementById('reviewForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(e.target);
+      const rating = document.getElementById('rating').value;
+      
+      if (rating === '0') {
+        showToast('Veuillez sélectionner une note', 'warning');
+        return;
+      }
+
+      try {
+        const response = await fetch(e.target.action, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': formData.get('_csrf')
+          },
+          body: JSON.stringify({
+            rating: parseInt(rating),
+            comment: formData.get('comment')
+          })
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          showToast('Avis envoyé! Merci de votre retour.', 'success');
+          e.target.reset();
+          document.getElementById('ratingStars').innerHTML = '';
+          setTimeout(() => location.reload(), 1500);
+        } else {
+          showToast(data.message || 'Erreur', 'error');
+        }
+      } catch (err) {
+        showToast('Erreur lors de l\'envoi', 'error');
+      }
+    });
+  </script>
+</body>
+</html>

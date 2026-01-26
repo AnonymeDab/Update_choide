@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Politique de Paiement | ChouAide</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .policy-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+
+    .policy-header {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding-bottom: 2rem;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .policy-header h1 {
+      font-size: 2.5rem;
+      color: #2d3436;
+      margin-bottom: 0.5rem;
+    }
+
+    .policy-header p {
+      color: #666;
+      font-size: 1rem;
+    }
+
+    .policy-section {
+      margin-bottom: 3rem;
+      padding: 2rem;
+      background: #f9f9f9;
+      border-left: 4px solid #667eea;
+      border-radius: 10px;
+    }
+
+    .policy-section h2 {
+      color: #2d3436;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .policy-section h2 i {
+      color: #667eea;
+    }
+
+    .policy-section h3 {
+      color: #667eea;
+      font-size: 1.1rem;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .policy-section p,
+    .policy-section li {
+      color: #555;
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+
+    .policy-section ul,
+    .policy-section ol {
+      margin-left: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .policy-section li {
+      margin-bottom: 0.75rem;
+    }
+
+    .pricing-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .pricing-table th,
+    .pricing-table td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .pricing-table th {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-weight: 600;
+    }
+
+    .pricing-table tr:hover {
+      background: #f5f5f5;
+    }
+
+    .pricing-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .example-box {
+      background: white;
+      border: 2px solid #667eea;
+      padding: 1.5rem;
+      border-radius: 10px;
+      margin: 1.5rem 0;
+    }
+
+    .example-title {
+      color: #667eea;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .example-content {
+      display: grid;
+      gap: 0.75rem;
+      color: #555;
+    }
+
+    .example-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .example-row:last-child {
+      border-bottom: none;
+      padding-top: 0.5rem;
+      font-weight: 700;
+      color: #2d3436;
+      font-size: 1.1rem;
+    }
+
+    .warning-box {
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 1.5rem;
+      border-radius: 10px;
+      margin: 1.5rem 0;
+    }
+
+    .warning-box h4 {
+      color: #856404;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .warning-box p {
+      color: #856404;
+      margin: 0;
+    }
+
+    .step-list {
+      display: grid;
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .step {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .step-number {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      color: #2d3436;
+      margin-bottom: 0.5rem;
+    }
+
+    .step-content p {
+      color: #555;
+      margin: 0;
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+      padding: 1rem;
+      text-align: center;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .comparison-table th {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-weight: 600;
+    }
+
+    .comparison-table td:first-child {
+      text-align: left;
+    }
+
+    .checkmark {
+      color: #28a745;
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 2px solid #e0e0e0;
+    }
+
+    .back-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .back-link a:hover {
+      gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .policy-container {
+        padding: 2rem 1rem;
+      }
+
+      .policy-header h1 {
+        font-size: 1.8rem;
+      }
+
+      .pricing-table th,
+      .pricing-table td {
+        padding: 0.75rem;
+        font-size: 0.9rem;
+      }
+
+      .example-row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main class="policy-container">
+    <div class="policy-header">
+      <h1>💳 Politique de Paiement</h1>
+      <p>Conditions, frais et modalités de paiement sur ChouAide</p>
+    </div>
+
+    <!-- Overview -->
+    <div class="policy-section">
+      <h2><i class="fas fa-info-circle"></i> Vue Générale</h2>
+      <p>ChouAide facilite les transactions sécurisées entre utilisateurs. Cette page explique comment fonctionnent les paiements, les tarifs, les frais et les modalités de remboursement.</p>
+      <h3>🎯 Principes Fondamentaux</h3>
+      <ul>
+        <li>Tous les paiements sont sécurisés et chiffrés</li>
+        <li>Les prix sont convenus entre l'acheteur et le vendeur</li>
+        <li>ChouAide prélève une commission standard de 10%</li>
+        <li>Les paiements sont traités rapidement et de manière fiable</li>
+        <li>Protection de l'acheteur et du vendeur garantie</li>
+      </ul>
+    </div>
+
+    <!-- Fees Structure -->
+    <div class="policy-section">
+      <h2><i class="fas fa-percentage"></i> Structure des Frais</h2>
+      <h3>💰 Commission ChouAide</h3>
+      <p>ChouAide prélève une commission de <strong>10%</strong> sur le prix total de chaque service. Voici comment ça fonctionne :</p>
+
+      <table class="pricing-table">
+        <thead>
+          <tr>
+            <th>Price Service</th>
+            <th>Commission (10%)</th>
+            <th>Paiement Prestataire</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>10€</td>
+            <td>1€</td>
+            <td>9€</td>
+          </tr>
+          <tr>
+            <td>50€</td>
+            <td>5€</td>
+            <td>45€</td>
+          </tr>
+          <tr>
+            <td>100€</td>
+            <td>10€</td>
+            <td>90€</td>
+          </tr>
+          <tr>
+            <td>500€</td>
+            <td>50€</td>
+            <td>450€</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="example-box">
+        <div class="example-title">
+          <i class="fas fa-calculator"></i>
+          Exemple de Calcul
+        </div>
+        <div class="example-content">
+          <div class="example-row">
+            <span>Prix convenu avec le client</span>
+            <strong>100€</strong>
+          </div>
+          <div class="example-row">
+            <span>Commission ChouAide (10%)</span>
+            <span style="color: #e74c3c;">-10€</span>
+          </div>
+          <div class="example-row">
+            <span>Montant que tu recevras</span>
+            <strong>90€</strong>
+          </div>
+        </div>
+      </div>
+
+      <h3>⚠️ Cas Spéciaux</h3>
+      <ul>
+        <li><strong>Services gratuits</strong>: Pas de commission si le service est proposé à 0€</li>
+        <li><strong>Paiement en espèces</strong>: Si vous convenez d'un paiement en espèces, ChouAide ne prélève pas de commission</li>
+        <li><strong>Remboursements</strong>: La commission originale est remboursée en cas d'annulation</li>
+      </ul>
+    </div>
+
+    <!-- Payment Methods -->
+    <div class="policy-section">
+      <h2><i class="fas fa-credit-card"></i> Moyens de Paiement</h2>
+      <p>ChouAide accepte plusieurs moyens de paiement pour votre commodité :</p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Moyen</th>
+            <th>Délai</th>
+            <th>Sécurité</th>
+            <th>Commission</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>💳 Carte Bancaire (Visa/MC)</td>
+            <td>Immédiat</td>
+            <td><span class="checkmark">✓ Haute</span></td>
+            <td>Incluse</td>
+          </tr>
+          <tr>
+            <td>🏦 Virement Bancaire</td>
+            <td>1-3 jours</td>
+            <td><span class="checkmark">✓ Très Haute</span></td>
+            <td>Incluse</td>
+          </tr>
+          <tr>
+            <td>💰 Espèces (accord local)</td>
+            <td>Immédiat</td>
+            <td><span class="checkmark">✓ Si de confiance</span></td>
+            <td>Aucune*</td>
+          </tr>
+          <tr>
+            <td>📱 Portefeuille Numérique</td>
+            <td>Immédiat</td>
+            <td><span class="checkmark">✓ Haute</span></td>
+            <td>Incluse</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="margin-top: 1rem; font-size: 0.9rem;">*Si paiement en espèces convenu d'un commun accord, ChouAide ne prélève pas de commission. Cependant, l'acheteur bénéficie d'une protection moindre.</p>
+    </div>
+
+    <!-- How It Works -->
+    <div class="policy-section">
+      <h2><i class="fas fa-cogs"></i> Comment Ça Marche</h2>
+      <div class="step-list">
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h4>Accord sur le prix</h4>
+            <p>L'acheteur et le vendeur s'entendent sur le prix du service via messagerie privée.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h4>Paiement sécurisé</h4>
+            <p>L'acheteur effectue le paiement via l'une des méthodes acceptées. Les fonds sont temporairement bloqués.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h4>Exécution du service</h4>
+            <p>Le prestataire effectue le service convenu. L'acheteur peut demander des révisions si nécessaire.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <div class="step-content">
+            <h4>Confirmation et libération</h4>
+            <p>Une fois satisfait, l'acheteur confirme l'accomplissement. Les fonds sont libérés au vendeur.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">5</div>
+          <div class="step-content">
+            <h4>Avis et évaluation</h4>
+            <p>Les deux parties se laissent un avis pour évaluer la transaction.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payout -->
+    <div class="policy-section">
+      <h2><i class="fas fa-money-bill-wave"></i> Virements et Retraits</h2>
+      <h3>💸 Comment Retirer Vos Gains</h3>
+      <p>Une fois qu'un service est complété et payé, vos revenus s'accumulent dans votre portefeuille ChouAide.</p>
+
+      <h3>📅 Calendrier de Paiement</h3>
+      <ul>
+        <li>Les paiements sont traités automatiquement tous les <strong>15 du mois</strong></li>
+        <li>Vous devez avoir accumulé au moins <strong>20€</strong> pour un retrait</li>
+        <li>Les virements bancaires prennent <strong>3 à 5 jours ouvrables</strong></li>
+        <li>Vous pouvez demander un retrait anticipé (frais appliqués)</li>
+      </ul>
+
+      <h3>🔍 Informations Bancaires</h3>
+      <p>Pour retirer vos fonds, vous devez fournir :</p>
+      <ul>
+        <li>Numéro IBAN complet</li>
+        <li>Nom titulaire du compte (doit correspondre à votre profil)</li>
+        <li>Code BIC (si demandé)</li>
+      </ul>
+
+      <div class="warning-box">
+        <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+        <p>Assurez-vous que les informations bancaires sont correctes. Les virements mal dirigés ne peuvent être récupérés. ChouAide n'est pas responsable des erreurs de saisie.</p>
+      </div>
+    </div>
+
+    <!-- Refunds -->
+    <div class="policy-section">
+      <h2><i class="fas fa-undo"></i> Remboursements et Annulations</h2>
+      <h3>🔄 Politique de Remboursement</h3>
+      <p>ChouAide offre une protection complète à l'acheteur. Voici comment fonctionnent les remboursements :</p>
+
+      <h3>Conditions de Remboursement</h3>
+      <ul>
+        <li><strong>Service non livré</strong>: Remboursement complet si le vendeur n'effectue pas le service après 7 jours</li>
+        <li><strong>Service incomplet</strong>: Remboursement partiel ou complet selon le degré d'insatisfaction</li>
+        <li><strong>Litige</strong>: Notre équipe d'arbitrage examine les plaintes et décide du remboursement</li>
+        <li><strong>Arnaque</strong>: Remboursement intégral + sanction du vendeur</li>
+      </ul>
+
+      <h3>⏱️ Délai de Remboursement</h3>
+      <ul>
+        <li>Les remboursements sont traités dans les <strong>48 heures</strong> après confirmation</li>
+        <li>Ils apparaissent sur votre compte bancaire en <strong>3 à 5 jours ouvrables</strong></li>
+        <li>La commission ChouAide est également remboursée</li>
+      </ul>
+
+      <h3>Annulation de Commande</h3>
+      <ul>
+        <li><strong>Avant d'accepter</strong>: Vous pouvez annuler sans frais</li>
+        <li><strong>Après acceptation du vendeur</strong>: Une pénalité peut s'appliquer selon les conditions convenues</li>
+        <li><strong>Service en cours</strong>: Demande de révision ou de remboursement partiel</li>
+      </ul>
+    </div>
+
+    <!-- Disputes -->
+    <div class="policy-section">
+      <h2><i class="fas fa-gavel"></i> Résolution des Litiges</h2>
+      <p>En cas de désaccord, ChouAide propose un système d'arbitrage impartial :</p>
+
+      <h3>📋 Processus de Résolution</h3>
+      <ol>
+        <li><strong>Communication directe</strong>: Essayez d'abord de résoudre le problème avec la partie adverse</li>
+        <li><strong>Réclamation formelle</strong>: Si rien ne change, déposez une plainte auprès de ChouAide</li>
+        <li><strong>Examen</strong>: Notre équipe examine toutes les preuves et les témoignages</li>
+        <li><strong>Décision</strong>: Nous rendons un jugement impartial et appliquons la solution</li>
+        <li><strong>Appel</strong>: Vous pouvez demander une révision si vous n'êtes pas satisfait</li>
+      </ol>
+
+      <h3>📞 Comment Signaler un Problème</h3>
+      <p>Contactez-nous à <strong>Chouaide3@gmail.com</strong> avec :</p>
+      <ul>
+        <li>ID de la transaction</li>
+        <li>Description détaillée du problème</li>
+        <li>Preuves (captures d'écran, messages, etc.)</li>
+        <li>Montant en litige</li>
+        <li>Solution que vous demandez</li>
+      </ul>
+    </div>
+
+    <!-- Taxes -->
+    <div class="policy-section">
+      <h2><i class="fas fa-file-invoice"></i> Impôts et Déclarations</h2>
+      <p>En tant que prestataire de services sur ChouAide, vous êtes responsable de vos obligations fiscales.</p>
+
+      <h3>📊 Vos Responsabilités</h3>
+      <ul>
+        <li>Vous devez déclarer vos revenus aux autorités fiscales</li>
+        <li>ChouAide peut vous fournir des résumés de revenus pour vos déclarations</li>
+        <li>Les impôts et cotisations sociales sont votre responsabilité</li>
+        <li>Consultez un expert-comptable pour vos obligations spécifiques</li>
+      </ul>
+
+      <h3>📃 Justificatifs</h3>
+      <p>Vous pouvez télécharger vos relevés de transactions depuis votre tableau de bord pour vos dossiers fiscaux.</p>
+    </div>
+
+    <!-- Security -->
+    <div class="policy-section">
+      <h2><i class="fas fa-shield-alt"></i> Sécurité des Paiements</h2>
+      <h3>🔐 Mesures de Sécurité</h3>
+      <ul>
+        <li><strong>Chiffrement SSL 256-bit</strong> pour toutes les transactions</li>
+        <li><strong>Conformité PCI-DSS 3.2.1</strong> (norme bancaire)</li>
+        <li><strong>Authentification à deux facteurs</strong> optionnelle</li>
+        <li><strong>Détection de fraude</strong> avancée en temps réel</li>
+        <li><strong>Stockage sécurisé</strong> des données sensibles</li>
+      </ul>
+
+      <div class="warning-box">
+        <h4><i class="fas fa-lock"></i> Protégez Votre Compte</h4>
+        <p>Ne partez jamais votre mot de passe, SMS de vérification ou code bancaire avec personne. ChouAide ne demande jamais ces informations.</p>
+      </div>
+    </div>
+
+    <!-- Contact -->
+    <div class="policy-section">
+      <h2><i class="fas fa-phone"></i> Support et Contact</h2>
+      <p>Des questions sur les paiements ? Contactez-nous :</p>
+      <ul>
+        <li><strong>📧 Email:</strong> Chouaide3@gmail.com</li>
+        <li><strong>⏰ Réponse:</strong> Généralement dans les 24 heures</li>
+        <li><strong>📋 Support:</strong> Disponible 24/7 pour les urgences</li>
+      </ul>
+    </div>
+
+    <!-- Back Link -->
+    <div class="back-link">
+      <a href="/">
+        <i class="fas fa-arrow-left"></i>
+        Retour à l'accueil
+      </a>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <script src="modern.js"></script>
+</body>
+</html>

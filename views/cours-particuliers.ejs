@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cours Particuliers | ChouAide</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .courses-hero {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 4rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .courses-hero h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .courses-hero p {
+      font-size: 1.1rem;
+      opacity: 0.95;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .courses-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+
+    .filter-section {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .filter-btn {
+      padding: 0.75rem 1.5rem;
+      border: 2px solid #e0e0e0;
+      background: white;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      color: #667eea;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .course-card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .course-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+      border-color: #667eea;
+    }
+
+    .course-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .course-icon {
+      font-size: 2.5rem;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.2);
+      border-radius: 12px;
+    }
+
+    .course-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .course-level {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .course-body {
+      padding: 1.5rem;
+    }
+
+    .course-description {
+      color: #666;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .course-meta {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #667eea;
+    }
+
+    .meta-item i {
+      color: #667eea;
+    }
+
+    .course-price {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #764ba2;
+      margin-bottom: 1rem;
+    }
+
+    .rating {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .rating i {
+      color: #ffc107;
+    }
+
+    .course-action {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .btn-course {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    .btn-course-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-course-primary:hover {
+      background: #764ba2;
+      transform: translateY(-2px);
+    }
+
+    .btn-course-secondary {
+      background: #f0f0f0;
+      color: #667eea;
+      border: 2px solid #667eea;
+    }
+
+    .btn-course-secondary:hover {
+      background: #667eea;
+      color: white;
+    }
+
+    .categories-section {
+      margin-top: 4rem;
+      padding-top: 3rem;
+      border-top: 2px solid #e0e0e0;
+    }
+
+    .categories-title {
+      font-size: 2rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 2rem;
+      color: #2d3436;
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .category-box {
+      background: white;
+      padding: 2rem;
+      border-radius: 15px;
+      text-align: center;
+      border: 2px solid #e0e0e0;
+      transition: all 0.3s ease;
+    }
+
+    .category-box:hover {
+      border-color: #667eea;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+      transform: translateY(-5px);
+    }
+
+    .category-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .category-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: #2d3436;
+    }
+
+    .category-count {
+      color: #999;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .category-link {
+      display: inline-block;
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .category-link:hover {
+      color: #764ba2;
+    }
+
+    @media (max-width: 768px) {
+      .courses-hero h1 {
+        font-size: 2rem;
+      }
+
+      .courses-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-section {
+        flex-direction: column;
+      }
+
+      .filter-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="courses-hero">
+      <h1>📚 Cours Particuliers</h1>
+      <p>Trouve le professeur idéal pour progresser dans ta matière préférée. Des experts passionnés prêts à t'aider !</p>
+    </section>
+
+    <!-- Courses Container -->
+    <div class="courses-container">
+      <!-- Filters -->
+      <div class="filter-section">
+        <button class="filter-btn active" data-filter="all">Tous les cours</button>
+        <button class="filter-btn" data-filter="math">Mathématiques</button>
+        <button class="filter-btn" data-filter="languages">Langues</button>
+        <button class="filter-btn" data-filter="sciences">Sciences</button>
+        <button class="filter-btn" data-filter="programming">Programmation</button>
+      </div>
+
+      <!-- Courses Grid -->
+      <div class="courses-grid">
+        <!-- Sample Course Card -->
+        <div class="course-card" data-category="math">
+          <div class="course-header">
+            <div class="course-icon">📐</div>
+            <div>
+              <h3 class="course-title">Mathématiques</h3>
+              <p class="course-level">Lycée & Sup</p>
+            </div>
+          </div>
+          <div class="course-body">
+            <p class="course-description">Maîtrise les maths avec un expert ! Du calcul intégral à la géométrie analytique.</p>
+            <div class="course-meta">
+              <span class="meta-item">
+                <i class="fas fa-user"></i>
+                Expert
+              </span>
+              <span class="meta-item">
+                <i class="fas fa-clock"></i>
+                1h session
+              </span>
+            </div>
+            <div class="rating">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star-half-alt"></i>
+              <span>(24 avis)</span>
+            </div>
+            <div class="course-price">15€/h</div>
+            <div class="course-action">
+              <a href="/profils?categorie=Mathematiques" class="btn-course btn-course-primary">
+                Voir les profs
+              </a>
+              <button class="btn-course btn-course-secondary" onclick="window.location.href='/contact'">
+                💬
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Languages Course -->
+        <div class="course-card" data-category="languages">
+          <div class="course-header">
+            <div class="course-icon">🌐</div>
+            <div>
+              <h3 class="course-title">Langues</h3>
+              <p class="course-level">Débutant à Avancé</p>
+            </div>
+          </div>
+          <div class="course-body">
+            <p class="course-description">Parle couramment ! Anglais, Espagnol, Allemand, Chinois, et plus encore.</p>
+            <div class="course-meta">
+              <span class="meta-item">
+                <i class="fas fa-globe"></i>
+                Multilingue
+              </span>
+              <span class="meta-item">
+                <i class="fas fa-video"></i>
+                En ligne
+              </span>
+            </div>
+            <div class="rating">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <span>(32 avis)</span>
+            </div>
+            <div class="course-price">12€/h</div>
+            <div class="course-action">
+              <a href="/profils?categorie=Langues" class="btn-course btn-course-primary">
+                Voir les profs
+              </a>
+              <button class="btn-course btn-course-secondary" onclick="window.location.href='/contact'">
+                💬
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sciences Course -->
+        <div class="course-card" data-category="sciences">
+          <div class="course-header">
+            <div class="course-icon">🔬</div>
+            <div>
+              <h3 class="course-title">Sciences</h3>
+              <p class="course-level">Collège & Lycée</p>
+            </div>
+          </div>
+          <div class="course-body">
+            <p class="course-description">Physique, Chimie, SVT... Comprendre les lois de la nature !
+
+</p>
+            <div class="course-meta">
+              <span class="meta-item">
+                <i class="fas fa-flask"></i>
+                Pratique
+              </span>
+              <span class="meta-item">
+                <i class="fas fa-chalkboard"></i>
+                Théorie
+              </span>
+            </div>
+            <div class="rating">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star-half-alt"></i>
+              <span>(18 avis)</span>
+            </div>
+            <div class="course-price">14€/h</div>
+            <div class="course-action">
+              <a href="/profils?categorie=Sciences" class="btn-course btn-course-primary">
+                Voir les profs
+              </a>
+              <button class="btn-course btn-course-secondary" onclick="window.location.href='/contact'">
+                💬
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Programming Course -->
+        <div class="course-card" data-category="programming">
+          <div class="course-header">
+            <div class="course-icon">💻</div>
+            <div>
+              <h3 class="course-title">Programmation</h3>
+              <p class="course-level">Tous niveaux</p>
+            </div>
+          </div>
+          <div class="course-body">
+            <p class="course-description">Python, JavaScript, C++... Deviens un codeur expert avec nos mentors !</p>
+            <div class="course-meta">
+              <span class="meta-item">
+                <i class="fas fa-code"></i>
+                Code
+              </span>
+              <span class="meta-item">
+                <i class="fas fa-laptop"></i>
+                Projets réels
+              </span>
+            </div>
+            <div class="rating">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <span>(45 avis)</span>
+            </div>
+            <div class="course-price">18€/h</div>
+            <div class="course-action">
+              <a href="/profils?categorie=Programmation" class="btn-course btn-course-primary">
+                Voir les profs
+              </a>
+              <button class="btn-course btn-course-secondary" onclick="window.location.href='/contact'">
+                💬
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories Section -->
+      <section class="categories-section">
+        <h2 class="categories-title">🎓 Toutes les Catégories</h2>
+        <div class="categories-grid">
+          <div class="category-box">
+            <div class="category-icon">📐</div>
+            <h3 class="category-name">Mathématiques</h3>
+            <p class="category-count">24 professeurs</p>
+            <a href="/profils?categorie=Mathematiques" class="category-link">
+              Découvrir <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+
+          <div class="category-box">
+            <div class="category-icon">🌐</div>
+            <h3 class="category-name">Langues</h3>
+            <p class="category-count">18 professeurs</p>
+            <a href="/profils?categorie=Langues" class="category-link">
+              Découvrir <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+
+          <div class="category-box">
+            <div class="category-icon">🔬</div>
+            <h3 class="category-name">Sciences</h3>
+            <p class="category-count">22 professeurs</p>
+            <a href="/profils?categorie=Sciences" class="category-link">
+              Découvrir <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+
+          <div class="category-box">
+            <div class="category-icon">💻</div>
+            <h3 class="category-name">Programmation</h3>
+            <p class="category-count">31 professeurs</p>
+            <a href="/profils?categorie=Programmation" class="category-link">
+              Découvrir <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+
+          <div class="category-box">
+            <div class="category-icon">🎨</div>
+            <h3 class="category-name">Design Créatif</h3>
+            <p class="category-count">15 professeurs</p>
+            <a href="/profils?categorie=Design" class="category-link">
+              Découvrir <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+
+          <div class="category-box">
+            <div class="category-icon">✍️</div>
+            <h3 class="category-name">Rédaction</h3>
+            <p class="category-count">14 professeurs</p>
+            <a href="/profils?categorie=Redaction" class="category-link">
+              Découvrir <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <script src="modern.js"></script>
+  <script>
+    // Filter functionality
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const filter = this.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+
+        document.querySelectorAll('.course-card').forEach(card => {
+          if (filter === 'all' || card.dataset.category === filter) {
+            card.style.display = '';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

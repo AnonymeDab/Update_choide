@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mentions Légales | ChouAide</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .legal-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+
+    .legal-header {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding-bottom: 2rem;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .legal-header h1 {
+      font-size: 2.5rem;
+      color: #2d3436;
+      margin-bottom: 0.5rem;
+    }
+
+    .legal-header p {
+      color: #666;
+      font-size: 1rem;
+    }
+
+    .legal-section {
+      margin-bottom: 3rem;
+      padding: 2rem;
+      background: #f9f9f9;
+      border-left: 4px solid #667eea;
+      border-radius: 10px;
+    }
+
+    .legal-section h2 {
+      color: #2d3436;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .legal-section h2 i {
+      color: #667eea;
+    }
+
+    .legal-section h3 {
+      color: #667eea;
+      font-size: 1.1rem;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .legal-section p,
+    .legal-section li {
+      color: #555;
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+
+    .legal-section ul {
+      margin-left: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .legal-section li {
+      margin-bottom: 0.5rem;
+    }
+
+    .contact-info {
+      background: white;
+      border: 2px solid #667eea;
+      padding: 2rem;
+      border-radius: 10px;
+      margin-bottom: 3rem;
+    }
+
+    .contact-info h3 {
+      color: #667eea;
+      margin-bottom: 1rem;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      color: #555;
+    }
+
+    .info-item i {
+      color: #667eea;
+      width: 20px;
+      text-align: center;
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 2px solid #e0e0e0;
+    }
+
+    .back-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .back-link a:hover {
+      gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .legal-container {
+        padding: 2rem 1rem;
+      }
+
+      .legal-header h1 {
+        font-size: 1.8rem;
+      }
+
+      .legal-section {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main class="legal-container">
+    <div class="legal-header">
+      <h1>📋 Mentions Légales</h1>
+      <p>Informations légales et conditions d'utilisation de ChouAide</p>
+    </div>
+
+    <!-- Contact Information -->
+    <div class="contact-info">
+      <h3>📞 Informations de Contact</h3>
+      <div class="info-item">
+        <i class="fas fa-envelope"></i>
+        <div>
+          <strong>Email:</strong> Chouaide3@gmail.com
+        </div>
+      </div>
+      <div class="info-item">
+        <i class="fas fa-globe"></i>
+        <div>
+          <strong>Site Web:</strong> www.chouaide.fr
+        </div>
+      </div>
+      <div class="info-item">
+        <i class="fas fa-building"></i>
+        <div>
+          <strong>Type:</strong> Plateforme d'échange de services entre étudiants
+        </div>
+      </div>
+    </div>
+
+    <!-- Édition -->
+    <div class="legal-section">
+      <h2><i class="fas fa-info-circle"></i> Éditeur du Site</h2>
+      <p>Le site ChouAide est édité et administré par une équipe d'étudiants passionnés. Pour toute question relative au site, nous vous invitons à nous contacter directement.</p>
+    </div>
+
+    <!-- Hébergement -->
+    <div class="legal-section">
+      <h2><i class="fas fa-server"></i> Hébergement</h2>
+      <p>Ce site est hébergé sur les serveurs de nos partenaires technologiques. Les données sont stockées de manière sécurisée et conforme à la législation française et européenne.</p>
+    </div>
+
+    <!-- Propriété Intellectuelle -->
+    <div class="legal-section">
+      <h2><i class="fas fa-copyright"></i> Propriété Intellectuelle</h2>
+      <p>Tous les contenus présents sur le site ChouAide (textes, images, logos, design) sont protégés par les droits d'auteur. Toute reproduction sans autorisation est interdite.</p>
+      <h3>📄 Droits d'usage</h3>
+      <ul>
+        <li>Les utilisateurs conservent les droits sur leurs contenus (profils, photos, descriptions de services)</li>
+        <li>En créant un compte, vous accordez à ChouAide une licence d'utilisation pour afficher votre profil et vos services</li>
+        <li>Vous ne pouvez pas utiliser le contenu d'autres utilisateurs sans leur consentement</li>
+      </ul>
+    </div>
+
+    <!-- Responsabilité -->
+    <div class="legal-section">
+      <h2><i class="fas fa-shield-alt"></i> Limitation de Responsabilité</h2>
+      <h3>🚫 Exonération de responsabilité</h3>
+      <p>ChouAide n'est pas responsable des :</p>
+      <ul>
+        <li>Dommages directs ou indirects résultant de l'utilisation du site</li>
+        <li>Interruptions ou dysfonctionnements du service</li>
+        <li>Pertes de données ou problèmes techniques</li>
+        <li>Litiges entre utilisateurs</li>
+        <li>Qualité des services proposés par les utilisateurs</li>
+      </ul>
+      <h3>⚖️ Responsabilité des utilisateurs</h3>
+      <p>Les utilisateurs sont responsables de :</p>
+      <ul>
+        <li>L'exactitude des informations fournie</li>
+        <li>La qualité des services proposés</li>
+        <li>Le respect de la législation en vigueur</li>
+        <li>Le respect des autres utilisateurs</li>
+      </ul>
+    </div>
+
+    <!-- Données Personnelles -->
+    <div class="legal-section">
+      <h2><i class="fas fa-lock"></i> Protection des Données Personnelles</h2>
+      <p>Conformément à la loi Informatique et Libertés et au RGPD :</p>
+      <h3>📊 Données collectées</h3>
+      <ul>
+        <li>Nom, prénom, email, numéro de téléphone (facultatif)</li>
+        <li>Informations de profil et domaines de compétence</li>
+        <li>Historique des transactions et évaluations</li>
+        <li>Données de localisation (sur consentement)</li>
+        <li>Données de connexion et navigation</li>
+      </ul>
+      <h3>🔐 Droits des utilisateurs</h3>
+      <ul>
+        <li>Droit d'accès à vos données</li>
+        <li>Droit de rectification des informations</li>
+        <li>Droit à l'oubli (suppression des données)</li>
+        <li>Droit de portabilité des données</li>
+        <li>Droit d'opposition au traitement</li>
+      </ul>
+      <p>Pour exercer ces droits, contactez-nous à <strong>Chouaide3@gmail.com</strong></p>
+    </div>
+
+    <!-- Conditions d'Utilisation -->
+    <div class="legal-section">
+      <h2><i class="fas fa-file-contract"></i> Conditions d'Utilisation</h2>
+      <h3>✅ Obligations des utilisateurs</h3>
+      <ul>
+        <li>Vous devez avoir au moins 16 ans pour utiliser ChouAide</li>
+        <li>Vous vous engagez à fournir des informations exactes et à jour</li>
+        <li>Vous êtes responsable de la sécurité de votre mot de passe</li>
+        <li>Vous vous interdisez toute activité illégale ou contraire à l'éthique</li>
+        <li>Vous respectez les droits d'auteur et la propriété intellectuelle</li>
+        <li>Vous acceptez les conditions de paiement et de commission</li>
+      </ul>
+      <h3>🚫 Comportements interdits</h3>
+      <ul>
+        <li>Harcèlement, menaces ou discriminations</li>
+        <li>Publicités ou spam non autorisés</li>
+        <li>Contenu sexuel, violent ou illégal</li>
+        <li>Usurpation d'identité</li>
+        <li>Piratage informatique ou tentatives d'accès non autorisé</li>
+        <li>Arnaque ou mauvaise foi</li>
+      </ul>
+    </div>
+
+    <!-- Commission -->
+    <div class="legal-section">
+      <h2><i class="fas fa-credit-card"></i> Frais et Commission</h2>
+      <p>ChouAide prélève une commission sur les transactions effectuées via la plateforme. Les modalités précises sont consultables dans les <a href="/politique-paiement" style="color: #667eea; font-weight: 600;">conditions de paiement</a>.</p>
+    </div>
+
+    <!-- Modifications -->
+    <div class="legal-section">
+      <h2><i class="fas fa-sync"></i> Modifications des Mentions Légales</h2>
+      <p>ChouAide se réserve le droit de modifier ces mentions légales à tout moment. Les utilisateurs seront informés de tout changement significatif par email. L'utilisation continue du site après modification implique l'acceptation des nouvelles conditions.</p>
+    </div>
+
+    <!-- Back Link -->
+    <div class="back-link">
+      <a href="/">
+        <i class="fas fa-arrow-left"></i>
+        Retour à l'accueil
+      </a>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <script src="modern.js"></script>
+</body>
+</html>

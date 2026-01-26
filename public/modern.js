@@ -42,26 +42,61 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // ===== Form Validation =====
+  // ===== Form Validation with Visual Feedback =====
   const forms = document.querySelectorAll('form');
   forms.forEach(form => {
+    const inputs = form.querySelectorAll('input[required], textarea[required], select[required]');
+    
+    // Real-time validation feedback
+    inputs.forEach(input => {
+      input.addEventListener('blur', function() {
+        if (this.value.trim()) {
+          this.classList.remove('border-red-500', 'bg-red-50');
+          this.classList.add('border-green-500', 'bg-green-50');
+          
+          // Show check icon if parent has relative positioning
+          if (this.parentElement.classList.contains('relative')) {
+            let checkIcon = this.parentElement.querySelector('.validation-check');
+            if (!checkIcon) {
+              checkIcon = document.createElement('i');
+              checkIcon.className = 'fas fa-check absolute right-3 top-3.5 text-green-500 validation-check';
+              this.parentElement.appendChild(checkIcon);
+            }
+          }
+        } else {
+          this.classList.remove('border-green-500', 'bg-green-50');
+          this.classList.add('border-red-500', 'bg-red-50');
+          
+          // Remove check icon
+          const checkIcon = this.parentElement.querySelector('.validation-check');
+          if (checkIcon) checkIcon.remove();
+        }
+      });
+    });
+
     form.addEventListener('submit', function(e) {
-      const inputs = this.querySelectorAll('input[required]');
       let isValid = true;
+      let firstInvalidField = null;
 
       inputs.forEach(input => {
         if (!input.value.trim()) {
           isValid = false;
-          input.classList.add('border-red-500');
-          input.classList.remove('border-gray-200');
+          input.classList.add('border-red-500', 'bg-red-50');
+          input.classList.remove('border-gray-200', 'border-green-500', 'bg-green-50');
+          
+          if (!firstInvalidField) firstInvalidField = input;
         } else {
-          input.classList.remove('border-red-500');
-          input.classList.add('border-gray-200');
+          input.classList.remove('border-red-500', 'bg-red-50');
+          input.classList.add('border-green-500', 'bg-green-50');
         }
       });
 
       if (!isValid) {
         e.preventDefault();
+        window.showToast('❌ Veuillez remplir tous les champs obligatoires', 'error', 3000);
+        if (firstInvalidField) firstInvalidField.focus();
+      } else {
+        window.showToast('✅ Validation réussie! Envoi en cours...', 'success', 2000);
       }
     });
   });

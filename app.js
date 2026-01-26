@@ -1,45 +1,141 @@
-// Importation des modules nécessaires
+/**
+ * =====================================
+ * ChouAide - Application Express
+ * =====================================
+ * 
+ * Application Node.js/Express pour une plateforme de services peer-to-peer.
+ * Sécurité renforcée, validation complète, authentification robuste.
+ * 
+ * Structure:
+ * - Configuration (dotenv, variables d'env)
+ * - Middlewares de sécurité (helmet, rate-limit, CSRF)
+ * - Configuration de session
+ * - Routes (GET/POST)
+ * - Gestion des erreurs
+ * - Démarrage du serveur
+ */
+
+// ===========================
+// 1. IMPORTS & CONFIGURATION
+// ===========================
+
 const express = require("express");
 const session = require("express-session");
 const dotenv = require("dotenv");
 const path = require("path");
 const mongoose = require('mongoose');
-const User = require('./models/User');
-const Proposition = require('./models/Proposition');
-const bcrypt = require('bcrypt');
-
-// Sécurité et utilitaires
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const MongoStore = require('connect-mongo');
+const bcrypt = require('bcrypt');
+const cookieParser = require('cookie-parser');
+const i18next = require('i18next');
+const compression = require('compression');
+const swaggerJsdoc = require('swagger-jsdoc');
+const swaggerUi = require('swagger-ui-express');
 
-dotenv.config(); // Charge les variables d'environnement depuis .env
+// Importation des modèles
+const User = require('./models/User');
+const Proposition = require('./models/Proposition');
+const Review = require('./models/Review');
+const Contact = require('./models/Contact');
 
-// Vérifications critiques des variables d'environnement
-if (!process.env.SESSION_SECRET) {
-  console.error('Erreur: SESSION_SECRET non défini. Ajoutez-le dans .env');
-  process.exit(1);
+// Importation des contrôleurs
+const serviceController = require('./controllers/serviceController');
+
+// Importation des middlewares
+const {
+  requireAuth,
+  ensureAuthenticated,
+  requireAdmin,
+  ensureAdmin,
+  attachUser,
+  preventAuthenticatedAccess
+} = require('./midd/auth');
+
+const {
+  csrfProtection,
+  csrfErrorHandler,
+  attachCsrfToken
+} = require('./midd/csrf');
+
+// Internationalization (i18n)
+require('./config/i18n');
+
+// Swagger Documentation
+const swaggerSpec = require('./config/swagger');
+
+// Utilitaires
+const { validateRegistration, validateProposition } = require('./utils/validation');
+
+// Charge les variables d'environnement
+dotenv.config();
+
+// Vérifications critiques
+const requiredEnvVars = ['SESSION_SECRET', 'MONGODB_URI'];
+for (const envVar of requiredEnvVars) {
+  if (!process.env[envVar]) {
+    console.error(`❌ Erreur: Variable d'environnement ${envVar} manquante`);
+    console.error(`   Copiez .env.example en .env et remplissez les valeurs`);
+    process.exit(1);
+  }
 }
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const NODE_ENV = process.env.NODE_ENV || 'development';
+const IS_PRODUCTION = NODE_ENV === 'production';
+const IS_TEST = NODE_ENV === 'test' || process.env.JEST_WORKER_ID !== undefined;
 
-// Middleware pour parser les données des formulaires
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+// ===========================
+// 2. CONFIGURATION INITIALE
+// ===========================
 
-// Sécurité HTTP headers (désactive CSP pour faciliter le développement
-// — en production, remplacer par une politique CSP stricte avec nonces)
-app.use(helmet({ contentSecurityPolicy: false }));
+// Définit EJS comme moteur de templates
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
 
-// Note: `xss-clean` removed because it mutates req.query (incompatible with Express 5 getters)
+// Compression GZIP pour optimiser la bande passante
+app.use(compression());
 
-// Simple sanitation: supprime les clés dangereuses ($, .) dans req.body et req.params
+// Sert les fichiers statiques (CSS, images, JS)
+app.use(express.static(path.join(__dirname, "public"), {
+  maxAge: '1d', // Cache les assets 1 jour
+  etag: false   // Désactive etag pour performance
+}));
+
+// ===========================
+// 3. MIDDLEWARES DE SÉCURITÉ
+// ===========================
+
+// Parser les cookies
+app.use(cookieParser());
+
+// Parser les données des formulaires et JSON (avec limites)
+app.use(express.urlencoded({ extended: true, limit: '10kb' }));
+app.use(express.json({ limit: '10kb' }));
+
+// Sécurité HTTP headers
+app.use(helmet({
+  contentSecurityPolicy: IS_PRODUCTION ? {
+    directives: {
+      defaultSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      scriptSrc: ["'self'"],
+      imgSrc: ["'self'", 'data:', 'https:']
+    }
+  } : false,
+  frameguard: { action: 'deny' },
+  noSniff: true,
+  xssFilter: true
+}));
+
+// Sanitization des inputs (injection MongoDB)
 app.use((req, res, next) => {
-  const sanitize = obj => {
+  const sanitize = (obj) => {
     if (!obj || typeof obj !== 'object') return;
     Object.keys(obj).forEach(key => {
-      if (key.startsWith('$') || key.indexOf('.') !== -1) {
+      if (key.startsWith('$') || key.includes('.')) {
         delete obj[key];
       } else if (typeof obj[key] === 'object') {
         sanitize(obj[key]);
@@ -48,22 +144,46 @@ app.use((req, res, next) => {
   };
   sanitize(req.body);
   sanitize(req.params);
+  sanitize(req.query);
   next();
 });
 
-// Sert les fichiers statiques (CSS, images, JS) depuis le dossier public
-app.use(express.static(path.join(__dirname, "public")));
+// ===========================
+// 4. RATE LIMITING
+// ===========================
 
-// Définit EJS comme moteur de templates
-app.set("view engine", "ejs");
-// Définit le dossier des vues
-app.set("views", path.join(__dirname, "views"));
+// Rate limiter pour authentification (login/register)
+const authLimiter = rateLimit({
+  windowMs: parseInt(process.env.AUTH_RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000, // 15 min
+  max: parseInt(process.env.AUTH_RATE_LIMIT_MAX_REQUESTS) || 5, // 5 tentatives
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => !IS_PRODUCTION, // Skip en développement
+  message: 'Trop de tentatives. Réessayez dans 15 minutes.',
+  handler: (req, res) => {
+    res.status(429).render('error', {
+      message: 'Trop de tentatives de connexion. Réessayez dans 15 minutes.'
+    });
+  }
+});
 
-// Configuration de la session utilisateur
-// Store persistant des sessions (remplace MemoryStore)
+// Rate limiter pour l'API générale
+const apiLimiter = rateLimit({
+  windowMs: parseInt(process.env.API_RATE_LIMIT_WINDOW_MS) || 60 * 1000, // 1 min
+  max: parseInt(process.env.API_RATE_LIMIT_MAX_REQUESTS) || 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => !IS_PRODUCTION
+});
+
+// ===========================
+// 5. CONFIGURATION DE SESSION
+// ===========================
+
 const sessionStore = MongoStore.create({
-  mongoUrl: process.env.MONGODB_URI || 'mongodb://localhost:27017/chouaide',
-  collectionName: 'sessions'
+  mongoUrl: process.env.MONGODB_URI,
+  collectionName: 'sessions',
+  touchAfter: 24 * 3600 // Lazy session update
 });
 
 app.use(session({
@@ -73,285 +193,1299 @@ app.use(session({
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 1000 * 60 * 60 * 24 // 1 jour
+    secure: IS_PRODUCTION, // HTTPS only en production
+    sameSite: 'strict',
+    maxAge: parseInt(process.env.SESSION_MAX_AGE) || 24 * 60 * 60 * 1000 // 24 heures
   }
 }));
 
-// Middleware pour rendre l'utilisateur courant accessible dans toutes les vues
-app.use(async (req, res, next) => {
-  if (req.session && req.session.userId) {
-    try {
-      const user = await User.findById(req.session.userId).select('username isAdmin');
-      res.locals.user = user;
-    } catch (err) {
-      res.locals.user = null;
-    }
-  } else {
-    res.locals.user = null;
-  }
+// ===========================
+// 6. MIDDLEWARES APPLICATIFS
+// ===========================
+
+// Internationalization (i18n) - Détecte la langue depuis query, cookies, etc.
+app.use((req, res, next) => {
+  // Détecte la langue depuis: query (?lng=en) → cookie → default (fr)
+  let lng = req.query.lng || req.cookies.lng || 'fr';
+  if (!['fr', 'en'].includes(lng)) lng = 'fr';
+  
+  i18next.changeLanguage(lng);
+  res.locals.lng = lng;
+  res.locals.t = i18next.t.bind(i18next);
+  
+  // Stocke dans cookie
+  res.cookie('lng', lng, { maxAge: 30 * 24 * 60 * 60 * 1000 }); // 30 jours
   next();
 });
 
-// Rate limiter pour endpoints sensibles (login / register)
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10, // limite à 10 requêtes par IP par fenêtre
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: 'Trop de requêtes depuis cette IP, réessayez plus tard.'
-});
+// Attache l'utilisateur à toutes les requêtes
+app.use(attachUser);
 
-// Route page d'accueil
+// Protection CSRF et token disponible dans les vues
+app.use(csrfProtection);
+app.use(attachCsrfToken);
+
+// Gestionnaire d'erreurs CSRF
+app.use(csrfErrorHandler);
+
+// Rate limiter global
+app.use(apiLimiter);
+
+// ===========================
+// 7. ROUTES PUBLIQUES
+// ===========================
+
+// Accueil
 app.get("/", (req, res) => {
-  res.render("index");
+  res.render("index", { user: res.locals.user });
 });
 
-// Route politique de confidentialité
-app.get('/politique-confidentialite', (req, res) => {
-  res.render('politique-confidentialite');
-});
-
-// Route mentions légales
-app.get('/mentions-legales', (req, res) => {
-  res.render('mentions-legales');
-});
-
-// Route à propos
+// À propos
 app.get("/about", (req, res) => {
-  res.render("about");
+  res.render("about", { user: res.locals.user });
 });
 
-// Route contact
+// Contact
 app.get("/contact", (req, res) => {
-  res.render("contact");
+  res.render("contact", { user: res.locals.user });
 });
 
-// Route pour proposer un service (formulaire)
-app.get("/proposer", (req, res) => {
-  res.render("proposer");
+// Politique de confidentialité
+app.get('/politique-confidentialite', (req, res) => {
+  res.render('politique-confidentialite', { user: res.locals.user });
 });
 
-// Route pour afficher les profils/prestations (avec filtre catégorie possible)
-app.get('/profils', async (req, res) => {
-  let filter = {};
-  if (req.query.categorie) {
-    filter.categorie = req.query.categorie; // Filtre par catégorie si précisé
-  }
-  const propositions = await Proposition.find(filter).sort({ date: -1 });
-  res.render('profils', { propositions, selectedCategorie: req.query.categorie || null });
+// Mentions légales
+app.get('/mentions-legales', (req, res) => {
+  res.render('mentions-legales', { user: res.locals.user });
 });
 
-// Route admin protégée (liste des utilisateurs)
-app.get("/admin", requireAdmin, async (req, res) => {
-  const users = await User.find().select('username email isAdmin');
-  res.render("admin", { users });
-});
-
-// Route inscription (GET)
-app.get("/register", (req, res) => {
-  if (req.session.userId) {
-    return res.redirect("/"); // Redirige si déjà connecté
-  }
-  res.render("register");
-});
-
-// Route connexion (GET)
-app.get("/login", (req, res) => {
-  if (req.session.userId) {
-    return res.redirect("/"); // Redirige si déjà connecté
-  }
-  res.render("login");
-});
-
-// Page de remerciement (exemple)
+// Page de remerciement
 app.get("/merci", (req, res) => {
-  res.render("merci");
+  res.render("merci", { user: res.locals.user });
 });
 
-// Route pour trouver des prestations (affiche toutes les propositions)
-app.get("/trouver", async (req, res) => {
-  const propositions = await Proposition.find().sort({ date: -1 });
-  res.render('trouver', { propositions });
-});
+// ===========================
+// 8. ROUTES D'AUTHENTIFICATION
+// ===========================
 
-// Route pour afficher un profil utilisateur spécifique (par ID)
-app.get("/profil/:id", (req, res) => {
-  const userId = req.params.id;
-  if (!userId) {
-    return res.status(400).send("ID utilisateur manquant");
-  }
-  res.render("profil", { userId });
-});
-
-// ======================
-// ROUTES POST (formulaires)
-// ======================
-
-// Inscription utilisateur (POST)
-app.post("/register", authLimiter, async (req, res) => {
-  const { username, email, password } = req.body;
-  if (!username || !email || !password) {
-    return res.render("register", { errors: [{ msg: "Tous les champs sont requis" }] });
-  }
-  try {
-    // Vérifie si l'utilisateur existe déjà
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.render("register", { errors: [{ msg: "Cet email est déjà utilisé." }] });
-    }
-    // Hash du mot de passe
-    const hashedPassword = await bcrypt.hash(password, 10);
-    // Crée et sauvegarde l'utilisateur
-    const newUser = new User({ username, email, password: hashedPassword });
-    await newUser.save();
-    req.session.userId = newUser._id; // Connecte l'utilisateur
-    res.redirect("/");
-  } catch (err) {
-    console.error(err);
-    res.render("register", { errors: [{ msg: "Erreur lors de l'inscription" }] });
-  }
-});
-
-// Connexion utilisateur (POST)
-app.post("/login", authLimiter, async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password) {
-    return res.render("login", { errors: [{ msg: "Tous les champs sont requis" }] });
-  }
-  try {
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.render("login", { errors: [{ msg: "Utilisateur non trouvé" }] });
-    }
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.render("login", { errors: [{ msg: "Mot de passe incorrect" }] });
-    }
-    req.session.userId = user._id; // Connecte l'utilisateur
-    res.redirect("/");
-  } catch (err) {
-    console.error(err);
-    res.render("login", { errors: [{ msg: "Erreur lors de la connexion" }] });
-  }
-});
-
-// Déconnexion utilisateur
-app.get('/logout', (req, res) => {
-  req.session.destroy(err => {
-    if (err) {
-      console.error(err);
-      return res.redirect('/');
-    }
-    res.clearCookie('connect.sid');
-    res.redirect('/login');
+// Formulaire inscription (GET)
+app.get("/register", preventAuthenticatedAccess, (req, res) => {
+  res.render("register", { 
+    user: null,
+    errors: [],
+    csrfToken: req.csrfToken()
   });
 });
 
-// ======================
-// MIDDLEWARE ADMIN
-// ======================
-
-// Fonction middleware pour vérifier si l'utilisateur est admin
-function requireAdmin(req, res, next) {
-  if (!req.session.userId) return res.redirect('/login');
-  User.findById(req.session.userId).then(user => {
-    if (user && user.isAdmin) {
-      next(); // Passe à la suite si admin
-    } else {
-      res.status(403).send("Accès réservé aux administrateurs.");
+// Inscription (POST)
+app.post("/register", authLimiter, csrfProtection, async (req, res) => {
+  try {
+    // Validation complète
+    const validation = validateRegistration(req.body);
+    if (!validation.isValid) {
+      return res.render("register", {
+        user: null,
+        errors: validation.errors,
+        csrfToken: req.csrfToken()
+      });
     }
-  }).catch(() => res.redirect('/login'));
+
+    const { username, email, password } = validation.data;
+
+    // Vérifie si l'utilisateur existe
+    const existingUser = await User.findOne({
+      $or: [{ email }, { username }]
+    });
+
+    if (existingUser) {
+      const field = existingUser.email === email ? 'Email' : 'Username';
+      return res.render("register", {
+        user: null,
+        errors: [`${field} déjà utilisé`],
+        csrfToken: req.csrfToken()
+      });
+    }
+
+    // Crée le nouvel utilisateur
+    const newUser = new User({
+      username,
+      email,
+      password
+    });
+
+    await newUser.save();
+
+    // Connecte automatiquement l'utilisateur
+    req.session.userId = newUser._id;
+    req.session.save(() => {
+      res.redirect("/");
+    });
+
+  } catch (err) {
+    console.error('Registration error:', err);
+    res.render("register", {
+      user: null,
+      errors: ['Erreur lors de l\'inscription'],
+      csrfToken: req.csrfToken()
+    });
+  }
+});
+
+// Formulaire connexion (GET)
+app.get("/login", preventAuthenticatedAccess, (req, res) => {
+  res.render("login", {
+    user: null,
+    errors: [],
+    csrfToken: req.csrfToken()
+  });
+});
+
+// Connexion (POST)
+app.post("/login", authLimiter, csrfProtection, async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    // Validation minimale
+    if (!email || !password) {
+      return res.render("login", {
+        user: null,
+        errors: ['Email et mot de passe requis'],
+        csrfToken: req.csrfToken()
+      });
+    }
+
+    // Recherche l'utilisateur
+    const user = await User.findOne({ email: email.toLowerCase().trim() }).select('+password');
+
+    if (!user) {
+      // Ne révèle pas si l'email existe ou non (prévention enumeration)
+      return res.render("login", {
+        user: null,
+        errors: ['Email ou mot de passe incorrect'],
+        csrfToken: req.csrfToken()
+      });
+    }
+
+    // Vérifie si le compte est verrouillé
+    if (user.isLocked()) {
+      const lockTime = Math.ceil((user.lockUntil - Date.now()) / 60000);
+      return res.render("login", {
+        user: null,
+        errors: [`Compte verrouillé. Réessayez dans ${lockTime} minutes.`],
+        csrfToken: req.csrfToken()
+      });
+    }
+
+    // Compare le mot de passe
+    const isMatch = await user.comparePassword(password);
+
+    if (!isMatch) {
+      // Incrémente les tentatives échouées
+      await user.incLoginAttempts();
+      return res.render("login", {
+        user: null,
+        errors: ['Email ou mot de passe incorrect'],
+        csrfToken: req.csrfToken()
+      });
+    }
+
+    // Réinitialise les tentatives
+    await user.resetLoginAttempts();
+
+    // Met à jour le dernier login
+    user.lastLogin = new Date();
+    await user.save();
+
+    // Crée la session
+    req.session.userId = user._id;
+    req.session.save(() => {
+      // Redirige vers l'URL de retour ou l'accueil
+      const returnTo = req.session.returnTo || '/';
+      delete req.session.returnTo;
+      res.redirect(returnTo);
+    });
+
+  } catch (err) {
+    console.error('Login error:', err);
+    res.render("login", {
+      user: null,
+      errors: ['Erreur lors de la connexion'],
+      csrfToken: req.csrfToken()
+    });
+  }
+});
+
+// Déconnexion
+app.get('/logout', (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      console.error('Logout error:', err);
+      return res.redirect('/');
+    }
+    res.clearCookie('connect.sid');
+    res.redirect('/');
+  });
+});
+
+// ===========================
+// 9. ROUTES PROPOSITIONS
+// ===========================
+
+// Afficher toutes les propositions (services publiés)
+app.get("/trouver", async (req, res) => {
+  try {
+    const propositions = await Proposition.find()
+      .published() // Seulement les approuvées et visibles
+      .sort({ createdAt: -1 })
+      .limit(50);
+
+    res.render('trouver', {
+      propositions,
+      user: res.locals.user,
+      csrfToken: req.csrfToken()
+    });
+  } catch (err) {
+    console.error('Trouver error:', err);
+    res.render('trouver', {
+      propositions: [],
+      user: res.locals.user,
+      csrfToken: req.csrfToken()
+    });
+  }
+});
+
+// Afficher les profils/services avec filtres
+app.get('/profils', async (req, res) => {
+  try {
+    let query = Proposition.find().published();
+
+    // Filtre par catégorie
+    if (req.query.categorie) {
+      query = query.byCategory(req.query.categorie);
+    }
+
+    // Recherche par texte
+    if (req.query.search) {
+      query = query.searchText(req.query.search);
+    }
+
+    const propositions = await query.sort({ createdAt: -1 }).limit(50);
+
+    res.render('profils', {
+      propositions,
+      selectedCategorie: req.query.categorie || null,
+      searchTerm: req.query.search || null,
+      user: res.locals.user,
+      csrfToken: req.csrfToken()
+    });
+  } catch (err) {
+    console.error('Profils error:', err);
+    res.render('profils', {
+      propositions: [],
+      selectedCategorie: null,
+      searchTerm: null,
+      user: res.locals.user,
+      csrfToken: req.csrfToken()
+    });
+  }
+});
+
+// Afficher les propositions par catégorie
+app.get("/profils/categorie/:categorie", async (req, res) => {
+  try {
+    const propositions = await Proposition.find()
+      .published()
+      .byCategory(req.params.categorie)
+      .sort({ createdAt: -1 });
+
+    res.render("profils", {
+      propositions,
+      selectedCategorie: req.params.categorie,
+      searchTerm: null,
+      user: res.locals.user,
+      csrfToken: req.csrfToken()
+    });
+  } catch (err) {
+    console.error('Category filter error:', err);
+    res.render("profils", {
+      propositions: [],
+      selectedCategorie: req.params.categorie,
+      searchTerm: null,
+      user: res.locals.user,
+      csrfToken: req.csrfToken()
+    });
+  }
+});
+
+// Afficher un profil utilisateur spécifique
+app.get("/profil/:id", async (req, res) => {
+  try {
+    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      return res.status(400).render('error', { message: 'ID invalide' });
+    }
+
+    // Récupère le profil de l'utilisateur et ses propositions
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).render('error', { message: 'Utilisateur non trouvé' });
+    }
+
+    const propositions = await Proposition.find()
+      .published()
+      .byUser(req.params.id)
+      .sort({ createdAt: -1 });
+
+    res.render("profil", {
+      profileUser: user,
+      propositions,
+      user: res.locals.user,
+      csrfToken: req.csrfToken()
+    });
+  } catch (err) {
+    console.error('Profile error:', err);
+    res.status(500).render('error', { message: 'Erreur lors du chargement du profil' });
+  }
+});
+
+// Formulaire pour proposer un service (GET)
+app.get("/proposer", requireAuth, (req, res) => {
+  res.render("proposer", {
+    user: res.locals.user,
+    errors: [],
+    success: null,
+    csrfToken: req.csrfToken()
+  });
+});
+
+// Proposer un service (POST)
+app.post('/proposer', requireAuth, csrfProtection, async (req, res) => {
+  try {
+    // Validation complète
+    const validation = validateProposition(req.body);
+
+    if (!validation.isValid) {
+      return res.render("proposer", {
+        user: res.locals.user,
+        errors: validation.errors,
+        success: null,
+        csrfToken: req.csrfToken()
+      });
+    }
+
+    // Crée la proposition
+    const proposition = new Proposition({
+      userId: req.session.userId,
+      ...validation.data
+    });
+
+    await proposition.save();
+
+    return res.render("proposer", {
+      user: res.locals.user,
+      errors: [],
+      success: "Service proposé! Un administrateur le validera bientôt.",
+      csrfToken: req.csrfToken()
+    });
+
+  } catch (err) {
+    console.error('Proposer error:', err);
+    res.render("proposer", {
+      user: res.locals.user,
+      errors: ['Erreur lors de l\'envoi'],
+      success: null,
+      csrfToken: req.csrfToken()
+    });
+  }
+});
+
+// ===========================
+// 10. ROUTES ADMIN
+// ===========================
+
+// Dashboard admin
+app.get("/admin", requireAdmin, async (req, res) => {
+  try {
+    const users = await User.find().select('username email isAdmin createdAt lastLogin');
+    const totalPropositions = await Proposition.countDocuments();
+    const pendingPropositions = await Proposition.countDocuments({ status: 'pending' });
+    const approvedPropositions = await Proposition.countDocuments({ status: 'approved' });
+
+    res.render("admin", {
+      users,
+      stats: {
+        totalUsers: users.length,
+        totalPropositions,
+        pendingPropositions,
+        approvedPropositions
+      },
+      user: res.locals.user,
+      csrfToken: req.csrfToken()
+    });
+  } catch (err) {
+    console.error('Admin error:', err);
+    res.status(500).render('error', { message: 'Erreur admin' });
+  }
+});
+
+// Promouvoir un utilisateur en admin (POST)
+app.post('/admin/promote/:id', requireAdmin, csrfProtection, async (req, res) => {
+  try {
+    const targetUser = await User.findByIdAndUpdate(
+      req.params.id,
+      { isAdmin: true },
+      { new: true }
+    );
+
+    if (!targetUser) {
+      return res.status(404).json({ success: false, message: 'Utilisateur non trouvé' });
+    }
+
+    res.json({
+      success: true,
+      message: `${targetUser.username} est maintenant administrateur`
+    });
+  } catch (err) {
+    console.error('Promote error:', err);
+    res.status(500).json({ success: false, message: 'Erreur' });
+  }
+});
+
+// Retirer le statut admin (POST)
+app.post('/admin/demote/:id', requireAdmin, csrfProtection, async (req, res) => {
+  try {
+    const targetUser = await User.findByIdAndUpdate(
+      req.params.id,
+      { isAdmin: false },
+      { new: true }
+    );
+
+    if (!targetUser) {
+      return res.status(404).json({ success: false, message: 'Utilisateur non trouvé' });
+    }
+
+    res.json({
+      success: true,
+      message: `${targetUser.username} n'est plus administrateur`
+    });
+  } catch (err) {
+    console.error('Demote error:', err);
+    res.status(500).json({ success: false, message: 'Erreur' });
+  }
+});
+
+// Supprimer un utilisateur (POST)
+app.post('/admin/delete/:id', requireAdmin, csrfProtection, async (req, res) => {
+  try {
+    // Ne peut pas supprimer le premier admin
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'Utilisateur non trouvé' });
+    }
+
+    // Optionnel: Vérifier qu'il reste au moins 1 admin
+    const adminCount = await User.countDocuments({ isAdmin: true });
+    if (user.isAdmin && adminCount === 1) {
+      return res.status(403).json({
+        success: false,
+        message: 'Impossible de supprimer le dernier administrateur'
+      });
+    }
+
+    await User.findByIdAndDelete(req.params.id);
+
+    res.json({
+      success: true,
+      message: 'Utilisateur supprimé'
+    });
+  } catch (err) {
+    console.error('Delete user error:', err);
+    res.status(500).json({ success: false, message: 'Erreur' });
+  }
+});
+
+// Valider une proposition
+app.post('/admin/propositions/approve/:id', requireAdmin, csrfProtection, async (req, res) => {
+  try {
+    const proposition = await Proposition.findById(req.params.id);
+    if (!proposition) {
+      return res.status(404).json({ success: false, message: 'Proposition non trouvée' });
+    }
+
+    await proposition.approve();
+
+    res.json({
+      success: true,
+      message: 'Proposition approuvée'
+    });
+  } catch (err) {
+    console.error('Approve proposition error:', err);
+    res.status(500).json({ success: false, message: 'Erreur' });
+  }
+});
+
+// Rejeter une proposition
+app.post('/admin/propositions/reject/:id', requireAdmin, csrfProtection, async (req, res) => {
+  try {
+    const { reason } = req.body;
+    const proposition = await Proposition.findById(req.params.id);
+
+    if (!proposition) {
+      return res.status(404).json({ success: false, message: 'Proposition non trouvée' });
+    }
+
+    await proposition.reject(reason || 'Raison non spécifiée');
+
+    res.json({
+      success: true,
+      message: 'Proposition rejetée'
+    });
+  } catch (err) {
+    console.error('Reject proposition error:', err);
+    res.status(500).json({ success: false, message: 'Erreur' });
+  }
+});
+
+// ===========================
+// 10. ROUTES SERVICES (PHASE 3)
+// ===========================
+
+/**
+ * PROPOSITION ROUTES
+ * Gestion complète des services/propositions
+ */
+
+// GET: Afficher le formulaire de création (page /proposer)
+app.get('/proposer', requireAuth, (req, res) => {
+  res.render('proposer', {
+    user: req.user,
+    csrfToken: req.csrfToken(),
+    categories: ['Cours', 'Dépannage', 'Design', 'Rédaction', 'Traduction', 'Autre']
+  });
+});
+
+// POST: Créer une nouvelle proposition
+app.post('/proposer', requireAuth, csrfProtection, async (req, res) => {
+  try {
+    // Valide les données
+    const { titre, description, categorie, niveau, prix, dispo } = req.body;
+    
+    // Validation rapide
+    if (!titre || !description || !categorie) {
+      return res.status(400).json({
+        success: false,
+        message: 'Champs obligatoires manquants'
+      });
+    }
+
+    // Crée la proposition
+    const proposition = new Proposition({
+      titre: titre.trim(),
+      description: description.trim(),
+      categorie,
+      niveau: niveau || 'Intermediate',
+      prix: parseFloat(prix) || 0,
+      dispo: dispo || 'Flexible',
+      userId: req.user._id,
+      email: req.user.email,
+      status: 'pending', // Attente de modération
+      views: 0,
+      contacts: 0
+    });
+
+    await proposition.save();
+    
+    logger.info('Nouvelle proposition créée', {
+      propositionId: proposition._id,
+      userId: req.user._id,
+      titre: proposition.titre
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Service proposé! En attente de modération.',
+      propositionId: proposition._id
+    });
+  } catch (err) {
+    logger.error('Erreur création proposition', { error: err.message });
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la création du service'
+    });
+  }
+});
+
+// GET: Lister tous les services (publiés)
+app.get('/services', async (req, res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = 12;
+    const skip = (page - 1) * limit;
+
+    // Récupère les services approuvés
+    const services = await Proposition.find({ status: 'approved' })
+      .skip(skip)
+      .limit(limit)
+      .sort({ createdAt: -1 })
+      .populate('userId', 'username avatar');
+
+    // Compte total
+    const total = await Proposition.countDocuments({ status: 'approved' });
+    const pages = Math.ceil(total / limit);
+
+    res.render('trouver', {
+      user: req.user,
+      services,
+      page,
+      pages,
+      total
+    });
+  } catch (err) {
+    logger.error('Erreur listing services', { error: err.message });
+    res.status(500).render('error', {
+      message: 'Erreur lors du chargement des services',
+      user: req.user
+    });
+  }
+});
+
+// GET: Détails d'un service
+app.get('/service/:id', async (req, res) => {
+  try {
+    const proposition = await Proposition.findById(req.params.id)
+      .populate('userId', 'username avatar email profile');
+
+    if (!proposition) {
+      return res.status(404).render('error', {
+        message: 'Service non trouvé',
+        user: req.user
+      });
+    }
+
+    // Incrémente les vues
+    proposition.views = (proposition.views || 0) + 1;
+    await proposition.save();
+
+    // Récupère les avis approuvés
+    const reviews = await Review.find({
+      propositionId: req.params.id,
+      status: 'approved'
+    })
+      .populate('userId', 'username avatar')
+      .sort({ createdAt: -1 });
+
+    // Calcule la note moyenne
+    const stats = await Review.aggregate([
+      {
+        $match: {
+          propositionId: new mongoose.Types.ObjectId(req.params.id),
+          status: 'approved'
+        }
+      },
+      {
+        $group: {
+          _id: null,
+          avgRating: { $avg: '$rating' },
+          count: { $sum: 1 }
+        }
+      }
+    ]);
+
+    const avgRating = stats[0]?.avgRating || 0;
+    const reviewCount = stats[0]?.count || 0;
+
+    res.render('service-detail', {
+      user: req.user,
+      proposition,
+      reviews,
+      avgRating,
+      reviewCount,
+      csrfToken: req.csrfToken()
+    });
+  } catch (err) {
+    logger.error('Erreur détails service', { error: err.message });
+    res.status(500).render('error', {
+      message: 'Erreur lors du chargement du service',
+      user: req.user
+    });
+  }
+});
+
+// PUT: Modifier une proposition (propriétaire seulement)
+app.put('/service/:id', requireAuth, csrfProtection, async (req, res) => {
+  try {
+    const proposition = await Proposition.findById(req.params.id);
+
+    if (!proposition) {
+      return res.status(404).json({
+        success: false,
+        message: 'Service non trouvé'
+      });
+    }
+
+    // Vérifie que c'est le propriétaire
+    if (proposition.userId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Permission refusée'
+      });
+    }
+
+    // Met à jour les champs autorisés
+    const { titre, description, categorie, niveau, prix, dispo } = req.body;
+    if (titre) proposition.titre = titre.trim();
+    if (description) proposition.description = description.trim();
+    if (categorie) proposition.categorie = categorie;
+    if (niveau) proposition.niveau = niveau;
+    if (prix) proposition.prix = parseFloat(prix);
+    if (dispo) proposition.dispo = dispo;
+
+    await proposition.save();
+
+    logger.info('Proposition modifiée', {
+      propositionId: proposition._id,
+      userId: req.user._id
+    });
+
+    res.json({
+      success: true,
+      message: 'Service modifié avec succès',
+      proposition
+    });
+  } catch (err) {
+    logger.error('Erreur modification proposition', { error: err.message });
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la modification'
+    });
+  }
+});
+
+// DELETE: Supprimer une proposition
+app.delete('/service/:id', requireAuth, csrfProtection, async (req, res) => {
+  try {
+    const proposition = await Proposition.findById(req.params.id);
+
+    if (!proposition) {
+      return res.status(404).json({
+        success: false,
+        message: 'Service non trouvé'
+      });
+    }
+
+    // Vérifie que c'est le propriétaire ou admin
+    const isOwner = proposition.userId.toString() === req.user._id.toString();
+    const isAdmin = req.user.isAdmin;
+
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({
+        success: false,
+        message: 'Permission refusée'
+      });
+    }
+
+    // Supprime aussi les avis associés
+    await Review.deleteMany({ propositionId: req.params.id });
+
+    await Proposition.findByIdAndDelete(req.params.id);
+
+    logger.info('Proposition supprimée', {
+      propositionId: proposition._id,
+      userId: req.user._id
+    });
+
+    res.json({
+      success: true,
+      message: 'Service supprimé'
+    });
+  } catch (err) {
+    logger.error('Erreur suppression proposition', { error: err.message });
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la suppression'
+    });
+  }
+});
+
+/**
+ * REVIEW ROUTES
+ * Système d'avis et de notations
+ */
+
+// POST: Ajouter un avis
+app.post('/service/:id/review', requireAuth, csrfProtection, async (req, res) => {
+  try {
+    const { rating, comment, aspects } = req.body;
+
+    // Valide
+    if (!rating || rating < 1 || rating > 5) {
+      return res.status(400).json({
+        success: false,
+        message: 'Note invalide (1-5 étoiles)'
+      });
+    }
+
+    const proposition = await Proposition.findById(req.params.id);
+    if (!proposition) {
+      return res.status(404).json({
+        success: false,
+        message: 'Service non trouvé'
+      });
+    }
+
+    // Empêche l'auto-évaluation
+    if (proposition.userId.toString() === req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Vous ne pouvez pas noter votre propre service'
+      });
+    }
+
+    // Vérifie qu'il n'existe pas déjà un avis
+    const existing = await Review.findOne({
+      propositionId: req.params.id,
+      userId: req.user._id
+    });
+
+    if (existing) {
+      return res.status(400).json({
+        success: false,
+        message: 'Vous avez déjà noté ce service'
+      });
+    }
+
+    // Crée l'avis
+    const review = new Review({
+      propositionId: req.params.id,
+      userId: req.user._id,
+      rating: parseInt(rating),
+      comment: comment?.trim() || '',
+      aspects: aspects || {},
+      status: 'pending' // À modérer
+    });
+
+    await review.save();
+
+    logger.info('Avis créé', {
+      reviewId: review._id,
+      userId: req.user._id,
+      propositionId: req.params.id
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Avis envoyé! En attente de modération.',
+      review
+    });
+  } catch (err) {
+    logger.error('Erreur création avis', { error: err.message });
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de l\'envoi de l\'avis'
+    });
+  }
+});
+
+// GET: Récupérer les avis d'un service
+app.get('/service/:id/reviews', async (req, res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = 10;
+    const skip = (page - 1) * limit;
+
+    const reviews = await Review.find({
+      propositionId: req.params.id,
+      status: 'approved'
+    })
+      .skip(skip)
+      .limit(limit)
+      .sort({ createdAt: -1 })
+      .populate('userId', 'username avatar');
+
+    const total = await Review.countDocuments({
+      propositionId: req.params.id,
+      status: 'approved'
+    });
+
+    res.json({
+      success: true,
+      reviews,
+      page,
+      pages: Math.ceil(total / limit),
+      total
+    });
+  } catch (err) {
+    logger.error('Erreur listing avis', { error: err.message });
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la récupération des avis'
+    });
+  }
+});
+
+/**
+ * USER STATS ROUTES
+ * Statistiques utilisateur
+ */
+
+// GET: Statistiques d'un utilisateur
+app.get('/user/:id/stats', async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'Utilisateur non trouvé'
+      });
+    }
+
+    // Services du user
+    const servicesCount = await Proposition.countDocuments({
+      userId: req.params.id,
+      status: 'approved'
+    });
+
+    // Avis du user
+    const stats = await Review.aggregate([
+      {
+        $match: {
+          userId: new mongoose.Types.ObjectId(req.params.id),
+          status: 'approved'
+        }
+      },
+      {
+        $group: {
+          _id: null,
+          avgRating: { $avg: '$rating' },
+          count: { $sum: 1 }
+        }
+      }
+    ]);
+
+    res.json({
+      success: true,
+      stats: {
+        userId: req.params.id,
+        username: user.username,
+        avatar: user.profile?.avatar || null,
+        servicesCount,
+        avgRating: stats[0]?.avgRating || 0,
+        reviewCount: stats[0]?.count || 0,
+        joinDate: user.createdAt,
+        lastLogin: user.lastLogin
+      }
+    });
+  } catch (err) {
+    logger.error('Erreur stats utilisateur', { error: err.message });
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la récupération des statistiques'
+    });
+  }
+});
+
+/**
+ * ADVANCED SEARCH
+ * Recherche avec filtres multiples
+ */
+
+// GET: Recherche avancée
+app.get('/api/search', async (req, res) => {
+  try {
+    const {
+      query = '',
+      categorie = '',
+      niveau = '',
+      dispo = '',
+      minRating = 0,
+      maxPrice = 10000,
+      sort = '-createdAt',
+      page = 1,
+      limit = 12
+    } = req.query;
+
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+
+    // Construit le filtre
+    const filter = { status: 'approved' };
+
+    if (query) {
+      filter.$text = { $search: query };
+    }
+
+    if (categorie) {
+      filter.categorie = categorie;
+    }
+
+    if (niveau) {
+      filter.niveau = niveau;
+    }
+
+    if (dispo) {
+      filter.dispo = dispo;
+    }
+
+    if (maxPrice) {
+      filter.prix = { $lte: parseFloat(maxPrice) };
+    }
+
+    // Recherche
+    let propositions = await Proposition.find(filter)
+      .skip(skip)
+      .limit(parseInt(limit))
+      .sort(sort)
+      .populate('userId', 'username avatar');
+
+    // Applique le filtre rating
+    if (minRating > 0) {
+      const reviewStats = await Review.aggregate([
+        {
+          $match: {
+            status: 'approved',
+            propositionId: { $in: propositions.map(p => p._id) }
+          }
+        },
+        {
+          $group: {
+            _id: '$propositionId',
+            avgRating: { $avg: '$rating' }
+          }
+        }
+      ]);
+
+      const validIds = reviewStats
+        .filter(stat => stat.avgRating >= parseFloat(minRating))
+        .map(stat => stat._id.toString());
+
+      propositions = propositions.filter(p =>
+        validIds.includes(p._id.toString())
+      );
+    }
+
+    const total = await Proposition.countDocuments(filter);
+
+    res.json({
+      success: true,
+      results: propositions,
+      pagination: {
+        total,
+        page: parseInt(page),
+        pages: Math.ceil(total / parseInt(limit)),
+        limit: parseInt(limit)
+      }
+    });
+  } catch (err) {
+    logger.error('Erreur recherche avancée', { error: err.message });
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la recherche'
+    });
+  }
+});
+
+/**
+ * CONTACT ROUTES
+ * Support client et tickets
+ */
+
+// POST: Créer un ticket de support
+app.post('/contact', csrfProtection, async (req, res) => {
+  try {
+    const { name, email, category, subject, message } = req.body;
+
+    // Valide
+    if (!name || !email || !subject || !message) {
+      return res.status(400).json({
+        success: false,
+        message: 'Champs obligatoires manquants'
+      });
+    }
+
+    const contact = new Contact({
+      userId: req.user?._id || null,
+      name,
+      email,
+      category: category || 'general-inquiry',
+      subject,
+      message,
+      status: 'new'
+    });
+
+    await contact.save();
+
+    logger.info('Ticket support créé', {
+      contactId: contact._id,
+      email
+    });
+
+    // Si connecté, redirige vers merci
+    if (req.user) {
+      return res.redirect('/merci');
+    }
+
+    res.json({
+      success: true,
+      message: 'Votre message a été envoyé! Nous vous répondrons bientôt.'
+    });
+  } catch (err) {
+    logger.error('Erreur création contact', { error: err.message });
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de l\'envoi du message'
+    });
+  }
+});
+
+// ===========================
+// 11. CONNEXION MONGODB
+// ===========================
+// API Documentation - Swagger
+app.use('/api-docs', swaggerUi.serve);
+app.get('/api-docs', swaggerUi.setup(swaggerSpec, {
+  swaggerOptions: {
+    url: '/api-docs.json'
+  }
+}));
+
+// ===========================
+
+mongoose.connect(process.env.MONGODB_URI, {
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
+  serverSelectionTimeoutMS: 5000
+})
+.then(() => {
+  if (!IS_TEST) console.log('✅ MongoDB connecté');
+})
+.catch(err => {
+  if (!IS_TEST) console.error('❌ Erreur MongoDB:', err.message);
+  process.exit(1);
+});
+
+// ===========================
+// 12. GESTION DES ERREURS
+// ===========================
+
+// Erreur 404
+app.use((req, res) => {
+  res.status(404).render('error', {
+    message: 'Page introuvable',
+    user: res.locals.user
+  });
+});
+
+// Erreur 500 (doit être définie en dernier)
+app.use((err, req, res, next) => {
+  console.error('Error:', err);
+
+  const status = err.status || 500;
+  const message = IS_PRODUCTION
+    ? 'Une erreur s\'est produite'
+    : err.message;
+
+  res.status(status).render('error', {
+    message,
+    user: res.locals.user
+  });
+});
+
+// ===========================
+// 13. DÉMARRAGE DU SERVEUR
+// ===========================
+
+// ===========================
+// 11. NOUVELLES ROUTES
+// ===========================
+
+// Page Cours Particuliers
+app.get("/cours-particuliers", (req, res) => {
+  res.render("cours-particuliers", { user: res.locals.user });
+});
+
+// Page FAQ
+app.get("/faq", (req, res) => {
+  res.render("faq", { user: res.locals.user });
+});
+
+// Page Politique de Paiement
+app.get("/politique-paiement", (req, res) => {
+  res.render("politique-paiement", { user: res.locals.user });
+});
+
+// Page À propos améliorée
+app.get("/about", (req, res) => {
+  res.render("Apropos", { user: res.locals.user });
+});
+
+// ===========================
+// 12. ROUTES D'ERREUR (404, 500)
+// ===========================
+
+// 404 Page Not Found
+app.use((req, res) => {
+  res.status(404).render("404", { user: res.locals.user });
+});
+
+// Gestionnaire d'erreur global (500)
+app.use((err, req, res, next) => {
+  console.error('Erreur serveur:', err);
+  res.status(err.status || 500).render("error", {
+    message: err.message || 'Une erreur serveur est survenue',
+    user: res.locals.user
+  });
+});
+
+// ===========================
+// 11. 404 HANDLER
+// ===========================
+
+app.use((req, res) => {
+  res.status(404).render('404', {
+    message: 'Page non trouvée'
+  });
+});
+
+// ===========================
+// 12. ERROR HANDLER GLOBAL
+// ===========================
+
+app.use((err, req, res, next) => {
+  console.error('🔴 ERROR:', err);
+  console.error('Stack:', err.stack);
+  
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  res.status(err.status || 500).render('error', {
+    message: IS_PRODUCTION ? 'Erreur serveur' : err.message
+  });
+});
+
+let server;
+if (!IS_TEST) {
+  server = app.listen(PORT, () => {
+    console.log(`
+╔════════════════════════════════════════╗
+║          🎉 ChouAide Démarré! 🎉       ║
+╠════════════════════════════════════════╣
+║  Serveur: http://localhost:${PORT}        ║
+║  Environnement: ${NODE_ENV.toUpperCase().padEnd(27, ' ')}║
+║  Mode Sécurité: ${IS_PRODUCTION ? 'PRODUCTION'.padEnd(22, ' ') : 'DÉVELOPPEMENT'.padEnd(22, ' ')}║
+╚════════════════════════════════════════╝
+    `);
+  });
 }
 
-// ======================
-// ROUTES ADMIN
-// ======================
+// Gestion des signaux (SIGTERM, SIGINT)
+if (!IS_TEST) {
+  process.on('SIGTERM', () => {
+    console.log('📴 SIGTERM reçu, arrêt gracieux...');
+    server.close(() => {
+      console.log('✅ Serveur arrêté');
+      process.exit(0);
+    });
+  });
+}
 
-// Page admin (liste des utilisateurs)
-app.get("/admin", requireAdmin, async (req, res) => {
-  const users = await User.find().select('username email isAdmin');
-  res.render("admin", { users });
-});
-
-// Rendre un utilisateur admin
-app.get('/admin/promote/:id', requireAdmin, async (req, res) => {
-  await User.findByIdAndUpdate(req.params.id, { isAdmin: true });
-  res.redirect('/admin');
-});
-
-// Retirer le statut admin à un utilisateur
-app.get('/admin/demote/:id', requireAdmin, async (req, res) => {
-  await User.findByIdAndUpdate(req.params.id, { isAdmin: false });
-  res.redirect('/admin');
-});
-
-// Supprimer un utilisateur
-app.get('/admin/delete/:id', requireAdmin, async (req, res) => {
-  try {
-    await User.findByIdAndDelete(req.params.id);
-    res.redirect('/admin');
-  } catch (err) {
-    console.error(err);
-    res.redirect('/admin');
-  }
-});
-
-// ======================
-// PROPOSITIONS DE SERVICES
-// ======================
-
-// Enregistrer une nouvelle proposition de service (POST)
-app.post('/proposer', async (req, res) => {
-  try {
-    const { nom, competence, dispo, niveau, email, titre, contact, description, categorie } = req.body;
-    await Proposition.create({ nom, competence, dispo, niveau, email, titre, contact, description, categorie });
-    res.render('proposer', { success: "Service proposé avec succès !" });
-  } catch (err) {
-    console.error(err);
-    res.render('proposer', { errors: [{ msg: "Erreur lors de l'envoi" }] });
-  }
-});
-
-// Afficher les propositions filtrées par catégorie (URL param)
-app.get("/profils/categorie/:categorie", async (req, res) => {
-  const propositions = await Proposition.find({ categorie: req.params.categorie }).sort({ date: -1 });
-  res.render("profils", { propositions, selectedCategorie: req.params.categorie });
-});
-
-// ======================
-// CONNEXION À LA BASE DE DONNÉES
-// ======================
-
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/chouaide', {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-}).then(() => {
-  console.log('✅ Connecté à MongoDB');
-}).catch(err => {
-  console.error('Erreur MongoDB :', err);
-});
-
-// ======================
-// GESTION DES ERREURS GLOBALES
-// ======================
-
-// Gestion des erreurs serveur (500, etc.)
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).render('error', { message: err.message });
-});
-
-// Gestion des erreurs 404 (page non trouvée)
-app.use((req, res) => {
-  res.status(404).render('error', { message: "Page introuvable" });
-});
-
-// ======================
-// DÉMARRAGE DU SERVEUR
-// ======================
-
-app.listen(PORT, () => {
-  console.log(`✅ ChouAide fonctionne sur http://localhost:${PORT}`);
-});
+module.exports = app;

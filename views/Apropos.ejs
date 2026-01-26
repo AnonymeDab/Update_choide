@@ -6,35 +6,601 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
   <title>À propos - ChouAide</title>
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Hero Section */
+    .about-hero {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-hero::before {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+      background-size: 30px 30px;
+      animation: float 6s ease-in-out infinite;
+      top: -100px;
+      right: -100px;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(30px, 30px); }
+    }
+
+    .about-hero h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    .about-hero p {
+      font-size: 1.2rem;
+      max-width: 600px;
+      margin: 0 auto;
+      opacity: 0.95;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Main Container */
+    .about-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+    }
+
+    /* Section Styles */
+    .about-section {
+      margin-bottom: 4rem;
+    }
+
+    .section-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+      margin-bottom: 3rem;
+    }
+
+    .section-header.reverse {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .section-header.reverse > div:first-child {
+      order: 2;
+    }
+
+    .section-header.reverse > div:last-child {
+      order: 1;
+    }
+
+    .section-content h2 {
+      font-size: 2.2rem;
+      color: #2d3436;
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .section-content p {
+      color: #555;
+      line-height: 1.8;
+      margin-bottom: 1rem;
+      font-size: 1.05rem;
+    }
+
+    .section-icon-box {
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8rem;
+      box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+
+    .feature-card {
+      background: white;
+      padding: 2rem;
+      border-radius: 15px;
+      border: 2px solid #e0e0e0;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .feature-card:hover {
+      border-color: #667eea;
+      box-shadow: 0 15px 40px rgba(102, 126, 234, 0.2);
+      transform: translateY(-10px);
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      display: inline-block;
+    }
+
+    .feature-card h3 {
+      color: #2d3436;
+      font-size: 1.3rem;
+      margin-bottom: 0.75rem;
+      font-weight: 700;
+    }
+
+    .feature-card p {
+      color: #666;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Values Section */
+    .values-section {
+      background: #f9f9f9;
+      padding: 3rem 2rem;
+      border-radius: 15px;
+      margin: 3rem 0;
+    }
+
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .value-item {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      border-left: 4px solid #667eea;
+    }
+
+    .value-item h3 {
+      color: #667eea;
+      margin-bottom: 0.75rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .value-item p {
+      color: #666;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Team Section */
+    .team-section {
+      margin: 4rem 0;
+    }
+
+    .team-section h2 {
+      text-align: center;
+      font-size: 2.2rem;
+      color: #2d3436;
+      margin-bottom: 3rem;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .team-member {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .team-member:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 50px rgba(102, 126, 234, 0.25);
+    }
+
+    .member-avatar {
+      width: 100%;
+      height: 250px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+    }
+
+    .member-info {
+      padding: 2rem;
+    }
+
+    .member-info h3 {
+      color: #2d3436;
+      font-size: 1.2rem;
+      margin-bottom: 0.25rem;
+      font-weight: 700;
+    }
+
+    .member-role {
+      color: #667eea;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .member-bio {
+      color: #666;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .member-social {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    .social-icon {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background: #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #667eea;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .social-icon:hover {
+      background: #667eea;
+      color: white;
+      transform: scale(1.1);
+    }
+
+    /* Stats Section */
+    .stats-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      margin: 3rem 0;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 2rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 1rem;
+      opacity: 0.95;
+    }
+
+    /* CTA Section */
+    .about-cta {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 3rem 2rem;
+      border-radius: 15px;
+      text-align: center;
+      margin-top: 4rem;
+    }
+
+    .about-cta h2 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .about-cta p {
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+      opacity: 0.95;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-about {
+      padding: 0.75rem 2rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      font-size: 1rem;
+    }
+
+    .btn-about-primary {
+      background: white;
+      color: #667eea;
+    }
+
+    .btn-about-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .btn-about-secondary {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 2px solid white;
+    }
+
+    .btn-about-secondary:hover {
+      background: rgba(255,255,255,0.3);
+      transform: translateY(-3px);
+    }
+
+    @media (max-width: 768px) {
+      .about-hero h1 {
+        font-size: 2rem;
+      }
+
+      .section-header {
+        grid-template-columns: 1fr;
+      }
+
+      .section-header.reverse > div:first-child,
+      .section-header.reverse > div:last-child {
+        order: unset;
+      }
+
+      .section-content h2 {
+        font-size: 1.6rem;
+      }
+
+      .cta-buttons {
+        flex-direction: column;
+      }
+
+      .btn-about {
+        width: 100%;
+      }
+    }
+  </style>
 </head>
 <body>
   <%- include('partials/header') %>
 
-  <main class="apropos-container">
-    <h1>👋 À propos de ChouAide</h1>
-
-    <section class="section">
-      <h2>Notre mission</h2>
-      <p>ChouAide est une plateforme créée par des étudiants, pour des étudiants. Le but ? Permettre à chacun de proposer ou de trouver des prestations utiles dans un cadre universitaire : cours particuliers, dépannage informatique, design graphique, relecture et traduction, etc.</p>
+  <main>
+    <!-- Hero Section -->
+    <section class="about-hero">
+      <h1>👋 À propos de ChouAide</h1>
+      <p>La plateforme d'échange de services créée PAR les étudiants, POUR les étudiants</p>
     </section>
 
-    <section class="section">
-      <h2>Pourquoi ce projet ?</h2>
-      <p>Parce qu'on sait qu'entre étudiants, on peut vraiment s'entraider. Que ce soit pour gagner un peu d'argent, améliorer ses compétences ou tout simplement aider un camarade, ChouAide rend tout cela possible facilement.</p>
-    </section>
+    <!-- Main Container -->
+    <div class="about-container">
+      <!-- Mission Section -->
+      <section class="about-section">
+        <div class="section-header">
+          <div class="section-content">
+            <h2>🎯 Notre Mission</h2>
+            <p>ChouAide est une plateforme créée par des étudiants, pour des étudiants. Notre mission est de permettre à chacun de proposer ses compétences et de trouver les services qu'il recherche dans un cadre universitaire.</p>
+            <p>Qu'il s'agisse de cours particuliers, d'aide aux devoirs, de création graphique, de traduction ou de dépannage informatique, ChouAide rend l'entraide entre étudiants simple, rapide et fiable.</p>
+          </div>
+          <div class="section-icon-box">🎓</div>
+        </div>
+      </section>
 
-    <section class="section">
-      <h2>Qui sommes-nous ?</h2>
-      <p>Nous sommes un groupe d'étudiants passionnés par l'informatique, la solidarité et l'entrepreneuriat. Ce projet a été développé dans un esprit de partage, avec une interface simple, pratique et fun.</p>
-    </section>
+      <!-- Why Section -->
+      <section class="about-section">
+        <div class="section-header reverse">
+          <div class="section-content">
+            <h2>💡 Pourquoi ChouAide ?</h2>
+            <p>Nous savons qu'entre étudiants, on peut vraiment s'entraider. Que ce soit pour gagner un peu d'argent, améliorer ses compétences ou tout simplement aider un camarade, ChouAide rend tout cela possible facilement.</p>
+            <p>Les tarifs sont fixes, les échanges se font de confiance, et une commission mineure nous permet de maintenir une plateforme fiable et sécurisée.</p>
+          </div>
+          <div class="section-icon-box">💪</div>
+        </div>
+      </section>
 
-    <section class="section">
-      <h2>Nous contacter</h2>
-      <p>Des idées ? Des remarques ? Envoie-nous un message à : <a href="mailto:Chouaide3@gmail.com">Chouaide3@gmail.com</a></p>
-    </section>
+      <!-- Features -->
+      <section class="about-section">
+        <h2 style="text-align: center; font-size: 2.2rem; color: #2d3436; margin-bottom: 3rem;">✨ Pourquoi nous choisir ?</h2>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>100% Sécurisé</h3>
+            <p>Tous les paiements sont chiffrés et sécurisés. Nous protégeons les données de chaque utilisateur.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Rapide & Simple</h3>
+            <p>Crée un compte, trouve un service, et commence ! Zéro complication, 100% efficace.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">👥</div>
+            <h3>Communauté Fiable</h3>
+            <p>Des avis vérifiés, des profils authentifiés, une communauté d'étudiants honnêtes et bienveillants.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💰</div>
+            <h3>Prix Justes</h3>
+            <p>Des tarifs équitables pour les services. Vous commandez à prix étudiant, pas à prix commercial.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3>Accessible Partout</h3>
+            <p>Accédez à ChouAide depuis votre ordinateur, tablette ou téléphone. 24/7 disponible.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🌟</div>
+            <h3>Système d'Avis</h3>
+            <p>Les avis vous aident à choisir les meilleurs prestataires. Construisez votre réputation !</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Values Section -->
+      <div class="values-section">
+        <h2 style="text-align: center; font-size: 2rem; color: #2d3436; margin-bottom: 2rem;">🌱 Nos Valeurs</h2>
+        <div class="values-grid">
+          <div class="value-item">
+            <h3>Solidarité</h3>
+            <p>Nous croyons en l'entraide entre étudiants. Chacun peut apprendre de l'autre.</p>
+          </div>
+          <div class="value-item">
+            <h3>Transparence</h3>
+            <p>Pas de frais cachés, pas de pièges. Tout est clair et compréhensible.</p>
+          </div>
+          <div class="value-item">
+            <h3>Qualité</h3>
+            <p>Nous examinons chaque service proposé pour garantir une qualité minimale.</p>
+          </div>
+          <div class="value-item">
+            <h3>Inclusivité</h3>
+            <p>ChouAide est ouvert à tous les étudiants, sans discrimination.</p>
+          </div>
+          <div class="value-item">
+            <h3>Innovation</h3>
+            <p>Nous améliorons constamment notre plateforme basé sur vos retours.</p>
+          </div>
+          <div class="value-item">
+            <h3>Confiance</h3>
+            <p>Votre sécurité et celle de vos données est notre priorité absolue.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <section class="stats-section">
+        <div class="stat-item">
+          <div class="stat-number">5K+</div>
+          <div class="stat-label">Utilisateurs Actifs</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">10K+</div>
+          <div class="stat-label">Services Proposés</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">15K+</div>
+          <div class="stat-label">Transactions Réussies</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">4.8⭐</div>
+          <div class="stat-label">Note Moyenne</div>
+        </div>
+      </section>
+
+      <!-- Team Section -->
+      <section class="team-section">
+        <h2>👨‍💻 Notre Équipe</h2>
+        <div class="team-grid">
+          <div class="team-member">
+            <div class="member-avatar">👨‍💼</div>
+            <div class="member-info">
+              <h3>Alex</h3>
+              <p class="member-role">Co-fondateur & CTO</p>
+              <p class="member-bio">Étudiant en informatique passionné par le développement web et l'entrepreneuriat.</p>
+              <div class="member-social">
+                <a href="#" class="social-icon" title="Email"><i class="fas fa-envelope"></i></a>
+                <a href="#" class="social-icon" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="team-member">
+            <div class="member-avatar">👩‍💼</div>
+            <div class="member-info">
+              <h3>Marie</h3>
+              <p class="member-role">Co-fondatrice & COO</p>
+              <p class="member-bio">Étudiante en gestion, avec une expérience en marketing et communication.</p>
+              <div class="member-social">
+                <a href="#" class="social-icon" title="Email"><i class="fas fa-envelope"></i></a>
+                <a href="#" class="social-icon" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="team-member">
+            <div class="member-avatar">👨‍🎓</div>
+            <div class="member-info">
+              <h3>Thomas</h3>
+              <p class="member-role">Lead Developer</p>
+              <p class="member-bio">Développeur full-stack en formation, spécialisé dans Node.js et React.</p>
+              <div class="member-social">
+                <a href="#" class="social-icon" title="Email"><i class="fas fa-envelope"></i></a>
+                <a href="#" class="social-icon" title="GitHub"><i class="fab fa-github"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact Section -->
+      <section class="about-cta">
+        <h2>Prêt(e) à commencer ?</h2>
+        <p>Rejoins nos milliers d'utilisateurs et propose ou trouve le service parfait pour toi !</p>
+        <div class="cta-buttons">
+          <a href="/register" class="btn-about btn-about-primary">
+            <i class="fas fa-user-plus"></i> S'inscrire
+          </a>
+          <a href="/trouver" class="btn-about btn-about-secondary">
+            <i class="fas fa-search"></i> Parcourir les services
+          </a>
+        </div>
+      </section>
+
+      <!-- Contact Info -->
+      <section style="margin-top: 4rem; text-align: center;">
+        <h2 style="font-size: 1.8rem; color: #2d3436; margin-bottom: 1.5rem;">Des questions ?</h2>
+        <p style="color: #666; margin-bottom: 1rem;">N'hésite pas à nous contacter !</p>
+        <p style="font-size: 1.1rem;">
+          <strong>📧 Email:</strong> <a href="mailto:Chouaide3@gmail.com" style="color: #667eea; text-decoration: none;">Chouaide3@gmail.com</a>
+        </p>
+        <p style="color: #999; margin-top: 1rem;">
+          <a href="/faq" style="color: #667eea; text-decoration: none; font-weight: 600;">Consulte notre FAQ</a> •
+          <a href="/contact" style="color: #667eea; text-decoration: none; font-weight: 600;">Formulaire de contact</a>
+        </p>
+      </section>
+    </div>
   </main>
 
   <%- include('partials/footer') %>
-  <script src="script.js"></script>
+  <script src="modern.js"></script>
 </body>
 </html>

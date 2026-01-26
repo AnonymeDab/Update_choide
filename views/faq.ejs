@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ - Questions Fréquentes | ChouAide</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .faq-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+
+    .faq-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .faq-header h1 {
+      font-size: 2.5rem;
+      color: #2d3436;
+      margin-bottom: 1rem;
+    }
+
+    .faq-header p {
+      color: #666;
+      font-size: 1.1rem;
+    }
+
+    .faq-search {
+      margin-bottom: 3rem;
+      display: flex;
+      gap: 1rem;
+    }
+
+    .faq-search input {
+      flex: 1;
+      padding: 1rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 50px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .faq-search input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .faq-categories {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 3rem;
+      justify-content: center;
+    }
+
+    .category-btn {
+      padding: 0.75rem 1.5rem;
+      border: 2px solid #e0e0e0;
+      background: white;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      color: #667eea;
+    }
+
+    .category-btn:hover,
+    .category-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .faq-content {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .faq-category-section {
+      display: none;
+    }
+
+    .faq-category-section.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .faq-category-title {
+      font-size: 1.5rem;
+      color: #667eea;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .faq-item {
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .faq-item:hover {
+      border-color: #667eea;
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.15);
+    }
+
+    .faq-question {
+      padding: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      background: #f9f9f9;
+      font-weight: 600;
+      color: #2d3436;
+      font-size: 1.05rem;
+    }
+
+    .faq-item.open .faq-question {
+      background: #667eea;
+      color: white;
+    }
+
+    .faq-icon {
+      font-size: 1.2rem;
+      transition: all 0.3s ease;
+      min-width: 20px;
+      text-align: right;
+    }
+
+    .faq-item.open .faq-icon {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+
+    .faq-item.open .faq-answer {
+      max-height: 500px;
+      padding: 1.5rem;
+      border-top: 2px solid #e0e0e0;
+    }
+
+    .faq-answer p {
+      color: #555;
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+
+    .faq-answer ul {
+      margin-left: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .faq-answer li {
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 0.5rem;
+    }
+
+    .faq-answer a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .faq-answer a:hover {
+      text-decoration: underline;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 2rem;
+      color: #999;
+    }
+
+    .cta-section {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 3rem 2rem;
+      border-radius: 15px;
+      text-align: center;
+      margin-top: 4rem;
+    }
+
+    .cta-section h2 {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .cta-section p {
+      font-size: 1.05rem;
+      margin-bottom: 2rem;
+      opacity: 0.95;
+    }
+
+    .cta-button {
+      display: inline-block;
+      padding: 0.75rem 2rem;
+      background: white;
+      color: #667eea;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    @media (max-width: 768px) {
+      .faq-container {
+        padding: 2rem 1rem;
+      }
+
+      .faq-header h1 {
+        font-size: 1.8rem;
+      }
+
+      .faq-question {
+        font-size: 0.95rem;
+      }
+
+      .faq-search {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main class="faq-container">
+    <div class="faq-header">
+      <h1>❓ Questions Fréquentes</h1>
+      <p>Retrouve les réponses aux questions les plus posées sur ChouAide</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="faq-search">
+      <input type="text" id="faqSearch" placeholder="🔍 Cherche une question...">
+    </div>
+
+    <!-- Categories -->
+    <div class="faq-categories">
+      <button class="category-btn active" data-category="general">Général</button>
+      <button class="category-btn" data-category="account">Compte</button>
+      <button class="category-btn" data-category="services">Services</button>
+      <button class="category-btn" data-category="payment">Paiement</button>
+      <button class="category-btn" data-category="security">Sécurité</button>
+    </div>
+
+    <!-- FAQ Content -->
+    <div class="faq-content">
+      <!-- General Category -->
+      <div class="faq-category-section active" data-category="general">
+        <h2 class="faq-category-title"><i class="fas fa-info-circle"></i> Général</h2>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Qu'est-ce que ChouAide ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>ChouAide est une plateforme d'échange de services entre étudiants. Elle permet aux utilisateurs de proposer leurs compétences (cours particuliers, aide aux devoirs, graphisme, traduction, etc.) et de trouver d'autres étudiants offrant les services qu'ils recherchent.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Qui peut utiliser ChouAide ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>ChouAide est ouvert à tous les étudiants et jeunes professionnels âgés d'au moins 16 ans. Il n'y a aucune restriction géographique.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>ChouAide est-il gratuit ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>L'inscription et la consultation des profils sont entièrement gratuites. Cependant, lors d'une transaction (quand un service est acheté), une commission mineure est prélevée. Consultez nos <a href="/politique-paiement">conditions de paiement</a> pour plus de détails.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Comment ça marche exactement ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Le processus est simple :</p>
+            <ul>
+              <li>1️⃣ Créez un compte gratuit</li>
+              <li>2️⃣ Parcourez les services disponibles ou proposez vos propres services</li>
+              <li>3️⃣ Contactez d'autres utilisateurs via la messagerie</li>
+              <li>4️⃣ Effectuez la transaction sur la plateforme</li>
+              <li>5️⃣ Laissez un avis après le service</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Category -->
+      <div class="faq-category-section" data-category="account">
+        <h2 class="faq-category-title"><i class="fas fa-user-circle"></i> Compte</h2>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Comment créer un compte ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>C'est très simple ! Cliquez sur "S'inscrire" en haut de la page, remplissez le formulaire avec vos informations, acceptez les conditions et voilà ! Votre compte est créé.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>J'ai oublié mon mot de passe, comment le réinitialiser ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Sur la page de connexion, cliquez sur "Mot de passe oublié ?". Entrez votre adresse email et un lien de réinitialisation vous sera envoyé. Cliquez sur ce lien pour créer un nouveau mot de passe.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Comment supprimer mon compte ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Vous pouvez demander la suppression de votre compte à tout moment en nous contactant à <strong>Chouaide3@gmail.com</strong>. Toutes vos données personnelles seront supprimées dans les 30 jours.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Puis-je avoir plusieurs comptes ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Non, chaque personne ne peut avoir qu'un seul compte. Posséder plusieurs comptes est contre nos conditions d'utilisation et peut entraîner la suppression de vos comptes.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Services Category -->
+      <div class="faq-category-section" data-category="services">
+        <h2 class="faq-category-title"><i class="fas fa-briefcase"></i> Services</h2>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Comment proposer un service ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Connectez-vous à votre compte, allez dans "Proposer un service" et remplissez le formulaire avec tous les détails (catégorie, description, tarif, disponibilité). Une fois soumise, votre offre sera examinée par notre équipe avant d'être publiée.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Combien de temps avant que mon service soit publié ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Votre service est généralement examiné et publié sous 3 jours ouvrables. Nous vérifions que le service respecte nos critères de qualité et nos conditions d'utilisation.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Quels services puis-je proposer ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Vous pouvez proposer pratiquement n'importe quel service légal et éthique : cours particuliers, aide aux devoirs, création graphique, traduction, aide informatique, rédaction, relecture, etc. Consultez notre page de catégories pour voir tous les types de services acceptés.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Comment contacter un prestataire ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Visitez le profil du prestataire qui vous intéresse. Vous verrez un bouton "Contacter" qui vous permettra de lui envoyer un message privé. Vous pouvez également utiliser WhatsApp ou l'email s'il les a fournis.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Category -->
+      <div class="faq-category-section" data-category="payment">
+        <h2 class="faq-category-title"><i class="fas fa-credit-card"></i> Paiement</h2>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Quels sont les modes de paiement acceptés ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Nous acceptons :</p>
+            <ul>
+              <li>💳 Cartes bancaires (Visa, Mastercard)</li>
+              <li>🏦 Virements bancaires</li>
+              <li>💰 Paiement en espèces (sur accord entre utilisateurs)</li>
+              <li>📱 Portefeuilles numériques (prochainement)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Quel est le montant des frais ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>ChouAide prélève une commission de 10% sur le prix final du service. Par exemple, si un service coûte 100€, vous recevrez 90€ et ChouAide retiendra 10€. Consultez nos <a href="/politique-paiement">conditions de paiement</a> pour plus de détails.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Quand suis-je payé(e) ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Les paiements sont généralement traités sous 3 à 5 jours ouvrables après l'exécution du service. Vous pouvez suivre le statut de vos paiements dans votre tableau de bord.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Est-ce sécurisé de payer sur ChouAide ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Oui, nos transactions sont entièrement sécurisées. Nous utilisons le chiffrement SSL et les normes de sécurité PCI-DSS. Votre numéro de carte n'est jamais stocké sur nos serveurs.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Category -->
+      <div class="faq-category-section" data-category="security">
+        <h2 class="faq-category-title"><i class="fas fa-lock"></i> Sécurité</h2>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Mes données personnelles sont-elles sécurisées ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Absolument. Nous protégeons vos données avec les standards les plus élevés du secteur. Toutes les données sensibles sont chiffrées et nous respectons strictement le RGPD.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Comment puis-je signaler un utilisateur suspect ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Si vous rencontrez un utilisateur agissant de manière suspecte, malveillante ou frauduleuse, signalez-le immédiatement en utilisant le bouton "Signaler" sur son profil. Notre équipe de modération examinera le signalement sous 24h.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Que faire en cas de fraude ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Si vous êtes victime d'une arnaque ou d'une fraude, contactez-nous immédiatement à <strong>Chouaide3@gmail.com</strong> avec tous les détails et preuves. Nous enquêterons et prendrons les mesures nécessaires, y compris le remboursement si applicable.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Comment fonctionnent les avis et les évaluations ?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Après chaque service complété, les deux parties peuvent se laisser un avis (de 1 à 5 étoiles). Les avis aident les autres utilisateurs à choisir les meilleurs prestataires. Les avis faux ou malveillants seront supprimés.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="cta-section">
+      <h2>Toujours des questions ?</h2>
+      <p>Contacte-nous ! Nous sommes là pour t'aider.</p>
+      <a href="/contact" class="cta-button">
+        <i class="fas fa-envelope"></i> Nous contacter
+      </a>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <script src="modern.js"></script>
+  <script>
+    // FAQ Accordion
+    const faqItems = document.querySelectorAll('.faq-item');
+    faqItems.forEach(item => {
+      item.querySelector('.faq-question').addEventListener('click', () => {
+        item.classList.toggle('open');
+      });
+    });
+
+    // Category Filter
+    const categoryBtns = document.querySelectorAll('.category-btn');
+    const categorySection = document.querySelectorAll('.faq-category-section');
+
+    categoryBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const category = btn.dataset.category;
+        categoryBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        categorySection.forEach(section => section.classList.remove('active'));
+        document.querySelector(`[data-category="${category}"]`).classList.add('active');
+      });
+    });
+
+    // Search functionality
+    const searchInput = document.getElementById('faqSearch');
+    searchInput.addEventListener('input', (e) => {
+      const searchTerm = e.target.value.toLowerCase();
+      faqItems.forEach(item => {
+        const question = item.querySelector('.faq-question span').textContent.toLowerCase();
+        const answer = item.querySelector('.faq-answer').textContent.toLowerCase();
+        if (question.includes(searchTerm) || answer.includes(searchTerm)) {
+          item.style.display = '';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
