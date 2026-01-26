@@ -1,69 +1,205 @@
-<!-- Dans le fichier admin.ejs, tu peux :
-1. Afficher la liste des utilisateurs
-Pour cela, dans ta route /admin de app.js, tu dois passer la liste des utilisateurs à la vue :
-2. Dans admin.ejs, affiche la liste des utilisateurs dans un tableau.
-3. (Optionnel) Ajouter des actions
-Tu peux ajouter des boutons pour supprimer un utilisateur, voir son profil, etc.
-Résumé :
-
-Passe la liste des utilisateurs à la vue depuis la route /admin.
-Affiche-les dans un tableau dans admin.ejs.
-Ajoute des actions si besoin (suppression, modification, etc.).
-avec un design et des informations QUI respecte les normes -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Panneau d'administration ChouAide - Gestion des utilisateurs et services">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
   <title>Administration - ChouAide</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="bg-gray-50">
   <%- include('partials/header') %>
-  <main>
-    <h1>🔧 Administration</h1>
-    <section class="admin-section">
-      <h2>Liste des utilisateurs</h2>
-      <table class="user-table">
-        <thead>
-          <tr>
-            <th>Nom d'utilisateur</th>
-            <th>Email</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% users.forEach(function(user) { %>
-            <tr>
-              <td><%= user.username %></td>
-              <td><%= user.email %></td>
-              <td>
-                <% if (!user.isAdmin) { %>
-                  <a href="/admin/promote/<%= user._id %>">Rendre admin</a>
-                <% } else { %>
-                  <a href="/admin/demote/<%= user._id %>">Retirer admin</a>
-                <% } %>
-                <a href="/admin/delete/<%= user._id %>" onclick="return confirm('Supprimer cet utilisateur ?')">Supprimer</a>
-              </td>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-r from-purple-600 to-purple-700 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4 animate-slide-up">
+        <i class="fas fa-cog mr-3"></i> Panneau d'Administration
+      </h1>
+      <p class="text-purple-100 text-lg animate-slide-up animate-delay-100">
+        Gérez les utilisateurs, services et contenus de la plateforme
+      </p>
+    </div>
+  </section>
+
+  <!-- Stats Overview -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+      <div class="card animate-slide-up">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-600 text-sm font-semibold">Total Utilisateurs</p>
+            <p class="text-3xl font-bold text-purple-600 mt-2"><%= typeof users !== 'undefined' && users.length ? users.length : 0 %></p>
+          </div>
+          <i class="fas fa-users text-4xl text-purple-200"></i>
+        </div>
+      </div>
+      
+      <div class="card animate-slide-up animate-delay-100">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-600 text-sm font-semibold">Services Actifs</p>
+            <p class="text-3xl font-bold text-blue-600 mt-2">24</p>
+          </div>
+          <i class="fas fa-briefcase text-4xl text-blue-200"></i>
+        </div>
+      </div>
+
+      <div class="card animate-slide-up animate-delay-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-600 text-sm font-semibold">Administrateurs</p>
+            <p class="text-3xl font-bold text-pink-600 mt-2"><%= typeof users !== 'undefined' ? users.filter(u => u.isAdmin).length : 0 %></p>
+          </div>
+          <i class="fas fa-shield-alt text-4xl text-pink-200"></i>
+        </div>
+      </div>
+
+      <div class="card animate-slide-up animate-delay-300">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-600 text-sm font-semibold">Taux Activation</p>
+            <p class="text-3xl font-bold text-green-600 mt-2">94%</p>
+          </div>
+          <i class="fas fa-chart-pie text-4xl text-green-200"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Users Table Section -->
+    <div class="card animate-slide-up mb-12">
+      <div class="flex items-center justify-between mb-6 pb-4 border-b-2 border-gray-100">
+        <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-3">
+          <i class="fas fa-list text-purple-600"></i> Gestion des Utilisateurs
+        </h2>
+        <span class="badge badge-accent"><%= typeof users !== 'undefined' && users.length ? users.length : 0 %> utilisateurs</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="border-b-2 border-gray-200">
+              <th class="text-left py-3 px-4 font-semibold text-gray-700">
+                <i class="fas fa-user mr-2 text-purple-600"></i> Utilisateur
+              </th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-700">
+                <i class="fas fa-envelope mr-2 text-blue-600"></i> Email
+              </th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-700">
+                <i class="fas fa-shield-alt mr-2 text-pink-600"></i> Statut
+              </th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-700">
+                <i class="fas fa-calendar mr-2 text-green-600"></i> Date d'inscription
+              </th>
+              <th class="text-center py-3 px-4 font-semibold text-gray-700">
+                <i class="fas fa-cog mr-2 text-gray-600"></i> Actions
+              </th>
             </tr>
-          <% }) %>
-        </tbody>
-      </table>
-    </section>
+          </thead>
+          <tbody>
+            <% if (typeof users !== 'undefined' && users.length > 0) { %>
+              <% users.forEach(function(user) { %>
+                <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200">
+                  <td class="py-4 px-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 bg-gradient-to-br from-purple-400 to-pink-400 rounded-full flex items-center justify-center text-white font-bold">
+                        <%= (user.username && user.username.charAt) ? user.username.charAt(0).toUpperCase() : '?' %>
+                      </div>
+                      <span class="font-semibold text-gray-900"><%= user.username %></span>
+                    </div>
+                  </td>
+                  <td class="py-4 px-4 text-gray-600"><%= user.email %></td>
+                  <td class="py-4 px-4">
+                    <% if (user.isAdmin) { %>
+                      <span class="badge badge-accent">
+                        <i class="fas fa-crown mr-1"></i> Admin
+                      </span>
+                    <% } else { %>
+                      <span class="badge badge-success">
+                        <i class="fas fa-user-check mr-1"></i> Utilisateur
+                      </span>
+                    <% } %>
+                  </td>
+                  <td class="py-4 px-4 text-gray-600 text-sm">
+                    <%= new Date(user.createdAt).toLocaleDateString('fr-FR') %>
+                  </td>
+                  <td class="py-4 px-4 text-center">
+                    <div class="flex gap-2 justify-center">
+                      <% if (!user.isAdmin) { %>
+                        <a href="/admin/promote/<%= user._id %>" class="btn btn-sm bg-pink-600 hover:bg-pink-700 text-white" title="Promouvoir admin">
+                          <i class="fas fa-crown"></i>
+                        </a>
+                      <% } else { %>
+                        <a href="/admin/demote/<%= user._id %>" class="btn btn-sm bg-yellow-600 hover:bg-yellow-700 text-white" title="Retirer les droits admin">
+                          <i class="fas fa-times"></i>
+                        </a>
+                      <% } %>
+                      <a href="#" onclick="if(confirm('Êtes-vous sûr de supprimer cet utilisateur ?')) { window.location.href='/admin/delete/<%= user._id %>'; return false; }" class="btn btn-sm bg-red-600 hover:bg-red-700 text-white" title="Supprimer">
+                        <i class="fas fa-trash"></i>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" class="text-center py-8">
+                  <i class="fas fa-inbox text-4xl text-gray-300 mb-2"></i>
+                  <p class="text-gray-600">Aucun utilisateur trouvé</p>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Quick Actions Section -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+      <div class="card card-hover">
+        <div class="text-center">
+          <i class="fas fa-file-export text-4xl text-sky-600 mb-4"></i>
+          <h3 class="text-lg font-bold text-gray-900 mb-2">Exporter Données</h3>
+          <p class="text-gray-600 text-sm mb-4">Télécharger un fichier CSV avec tous les utilisateurs</p>
+          <button class="btn btn-primary w-full text-sm" onclick="alert('Fonctionnalité en développement')">
+            <i class="fas fa-download mr-2"></i> Exporter
+          </button>
+        </div>
+      </div>
+
+      <div class="card card-hover">
+        <div class="text-center">
+          <i class="fas fa-envelope text-4xl text-pink-600 mb-4"></i>
+          <h3 class="text-lg font-bold text-gray-900 mb-2">Envoyer Message</h3>
+          <p class="text-gray-600 text-sm mb-4">Communiquer avec tous les utilisateurs</p>
+          <button class="btn btn-accent w-full text-sm" onclick="alert('Fonctionnalité en développement')">
+            <i class="fas fa-paper-plane mr-2"></i> Composer
+          </button>
+        </div>
+      </div>
+
+      <div class="card card-hover">
+        <div class="text-center">
+          <i class="fas fa-chart-line text-4xl text-green-600 mb-4"></i>
+          <h3 class="text-lg font-bold text-gray-900 mb-2">Statistiques</h3>
+          <p class="text-gray-600 text-sm mb-4">Consulter les analytics détaillées</p>
+          <button class="btn btn-ghost w-full text-sm" onclick="alert('Fonctionnalité en développement')">
+            <i class="fas fa-bar-chart mr-2"></i> Voir
+          </button>
+        </div>
+      </div>
+    </div>
   </main>
+
   <%- include('partials/footer') %>
+
+  <script src="modern.js"></script>
   <script>
     // Optionnel : ajouter des scripts pour les actions admin
-    document.querySelectorAll('.action-link').forEach(link => {
-      link.addEventListener('click', function(event) {
-        if (!confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) {
-          event.preventDefault();
-        }
-      });
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('✅ Panneau admin chargé');
     });
   </script>
 </body>
 </html>
-<!-- Note: Assurez-vous que les routes pour supprimer un utilisateur existent dans votre application Express. -->
-<!-- Par exemple, vous pouvez ajouter une route DELETE dans votre app.js pour gérer la suppression d

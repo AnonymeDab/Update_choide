@@ -120,7 +120,7 @@ app.get('/mentions-legales', (req, res) => {
 
 // Route à propos
 app.get("/about", (req, res) => {
-  res.render("Apropos");
+  res.render("about");
 });
 
 // Route contact

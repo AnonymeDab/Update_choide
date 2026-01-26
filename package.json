@@ -5,7 +5,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js",
+    "dev": "npm run css:watch & nodemon app.js",
+    "css:build": "tailwindcss -i ./src/input.css -o ./public/styles.css",
+    "css:watch": "tailwindcss -i ./src/input.css -o ./public/styles.css --watch",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -20,19 +22,23 @@
   },
   "homepage": "https://github.com/Jojobrk/ChouAide#readme",
   "dependencies": {
+    "@tailwindcss/cli": "^4.1.18",
     "bcrypt": "^6.0.0",
+    "connect-mongo": "^4.6.0",
     "dotenv": "^16.6.0",
     "ejs": "^3.1.10",
     "express": "^5.1.0",
-    "express-session": "^1.18.1",
-    "mongoose": "^8.16.1",
-    "connect-mongo": "^4.6.0",
-    "helmet": "^6.0.0",
-    "express-rate-limit": "^6.7.0",
     "express-mongo-sanitize": "^2.2.0",
+    "express-rate-limit": "^6.7.0",
+    "express-session": "^1.18.1",
+    "helmet": "^6.0.0",
+    "mongoose": "^8.16.1",
+    "tailwindcss": "^4.1.18",
     "xss-clean": "^0.1.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.10"
+    "autoprefixer": "^10.4.23",
+    "nodemon": "^3.1.10",
+    "postcss": "^8.5.6"
   }
 }

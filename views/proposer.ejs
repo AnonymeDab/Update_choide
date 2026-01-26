@@ -1,106 +1,240 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <script type="text/javascript" src="https://cdn.emailjs.com/dist/email.min.js"></script>
-  <script>
-    (function(){
-      emailjs.init("zu7wreF2cdUHqhcxS"); // Ma cle public
-    })();
-</script>
-
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Proposez vos services étudiants - Partager vos compétences avec la communauté ChouAide.">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
-  <title>Proposer une prestation</title>
+  <title>Proposer un service | ChouAide</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="bg-gray-50">
   <%- include('partials/header') %>
 
-  <h1>🤝 Proposer une prestation</h1>
-  <p style="text-align: center;">Remplis ce formulaire pour proposer tes services à la communauté étudiante.</p>
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-r from-pink-600 to-pink-700 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4 animate-slide-up">
+        <i class="fas fa-hand-holding-heart mr-3"></i> Proposer un Service
+      </h1>
+      <p class="text-pink-100 text-lg animate-slide-up animate-delay-100">
+        Partagez vos compétences et aidez d'autres étudiants tout en gagnant de l'argent
+      </p>
+    </div>
+  </section>
 
-  <main style="max-width: 600px; margin: 0 auto; padding: 2rem;">
-    <form action="/proposer" method="POST" class="proposer-form">
-      <label>Nom : <input type="text" name="nom" required /></label><br/><br/>
-      <label>Email : <input type="email" name="email" required /></label><br/><br/>
-      <label>Compétences : <input type="text" name="competence" required /></label><br/><br/>
-      <label>Disponibilité : <input type="text" name="dispo" required /></label><br/><br/>
-      <label>Promotion : <input type="text" name="niveau" required /></label><br/><br/>
-      <label>Titre du service : <input type="text" name="titre" required></label><br/><br/>
-      <label>Contact (numéro de téléphone) : <input type="text" name="contact" required></label><br/><br/>
-      <label>Description :
-        <textarea name="description" rows="4" required class="desc-textarea"></textarea>
-      </label><br/><br/>
-      <label>Catégorie :
-        <select name="categorie" required>
-          <option value="">Choisir une catégorie</option>
-          <option value="cours">Cours particuliers</option>
-          <option value="depannage">Dépannage informatique</option>
-          <option value="design">Design graphique</option>
-          <option value="traduction">Traduction & relecture</option>
-        </select>
-      </label><br/><br/>
-      <button type="submit" class="btn">Proposer mon service</button>
-    </form>
-  </main>
+  <!-- Form Section -->
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="card animate-slide-up mb-8">
+      <div class="flex items-center gap-3 mb-6 p-4 bg-pink-50 rounded-lg border border-pink-200">
+        <i class="fas fa-lightbulb text-2xl text-pink-600"></i>
+        <div>
+          <p class="font-semibold text-gray-900">Conseil:</p>
+          <p class="text-sm text-gray-600">Soyez détaillé dans votre description pour attirer plus de clients!</p>
+        </div>
+      </div>
+
+      <form action="/proposer" method="POST" id="proposerForm" class="space-y-6">
+        <!-- Informations Personnelles -->
+        <div class="border-b-2 border-gray-200 pb-6">
+          <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i class="fas fa-user text-pink-600"></i> Informations Personnelles
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="nom" class="form-label">Votre nom</label>
+              <div class="relative">
+                <input type="text" id="nom" name="nom" placeholder="Jean Dupont" class="form-input pl-10" required />
+                <i class="fas fa-user absolute left-3 top-3.5 text-gray-400"></i>
+              </div>
+            </div>
+
+            <div>
+              <label for="email" class="form-label">Votre email</label>
+              <div class="relative">
+                <input type="email" id="email" name="email" placeholder="you@example.com" class="form-input pl-10" required />
+                <i class="fas fa-envelope absolute left-3 top-3.5 text-gray-400"></i>
+              </div>
+            </div>
+
+            <div>
+              <label for="contact" class="form-label">Numéro de téléphone</label>
+              <div class="relative">
+                <input type="tel" id="contact" name="contact" placeholder="+33 6 12 34 56 78" class="form-input pl-10" required />
+                <i class="fas fa-phone absolute left-3 top-3.5 text-gray-400"></i>
+              </div>
+            </div>
+
+            <div>
+              <label for="niveau" class="form-label">Année d'études</label>
+              <select id="niveau" name="niveau" class="form-input" required>
+                <option value="">Sélectionner votre année</option>
+                <option value="L1">L1 - Première année</option>
+                <option value="L2">L2 - Deuxième année</option>
+                <option value="L3">L3 - Troisième année</option>
+                <option value="M1">M1 - Master 1</option>
+                <option value="M2">M2 - Master 2</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Service Details -->
+        <div class="border-b-2 border-gray-200 pb-6">
+          <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i class="fas fa-briefcase text-pink-600"></i> Détails du Service
+          </h3>
+
+          <div class="space-y-4">
+            <div>
+              <label for="categorie" class="form-label">Catégorie de service</label>
+              <select id="categorie" name="categorie" class="form-input" required>
+                <option value="">Choisir une catégorie</option>
+                <optgroup label="📚 Cours & Tutoring">
+                  <option value="cours">Cours Généraux (Math, Français, etc)</option>
+                  <option value="sciences">Sciences (Chimie, Physique, Biologie)</option>
+                  <option value="langues">Langues (Anglais, Espagnol, etc)</option>
+                  <option value="programmation">Programmation (Python, JavaScript, etc)</option>
+                </optgroup>
+                <optgroup label="💻 Services Informatiques">
+                  <option value="depannage">Dépannage PC & Laptop</option>
+                  <option value="mobile">Dépannage Mobile</option>
+                  <option value="support">Support Technique</option>
+                </optgroup>
+                <optgroup label="🎨 Design & Créativité">
+                  <option value="design">Design Graphique</option>
+                  <option value="design-web">Design Web/UI/UX</option>
+                  <option value="video">Édition Vidéo</option>
+                </optgroup>
+                <optgroup label="✍️ Traduction & Rédaction">
+                  <option value="traduction">Traduction</option>
+                  <option value="redaction">Rédaction</option>
+                  <option value="correction">Correction & Relecture</option>
+                  <option value="aide-scolaire">Aide à la Rédaction Scolaire</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div>
+              <label for="titre" class="form-label">Titre du service</label>
+              <div class="relative">
+                <input type="text" id="titre" name="titre" placeholder="ex: Cours de Mathématiques - Niveau Bac" class="form-input pl-10" required />
+                <i class="fas fa-heading absolute left-3 top-3.5 text-gray-400"></i>
+              </div>
+            </div>
+
+            <div>
+              <label for="competence" class="form-label">Vos compétences clés</label>
+              <div class="relative">
+                <input type="text" id="competence" name="competence" placeholder="ex: Algèbre, Géométrie, Statistiques" class="form-input pl-10" required />
+                <i class="fas fa-star absolute left-3 top-3.5 text-yellow-400"></i>
+              </div>
+              <p class="text-xs text-gray-500 mt-1">💡 Conseil: Séparez les compétences par des virgules pour plus de clarté</p>
+            </div>
+
+            <div>
+              <label for="description" class="form-label">Description détaillée de votre service</label>
+              <textarea id="description" name="description" rows="6" placeholder="Décrivez ce que vous proposez, votre expérience, votre approche pédagogique..." class="form-input" required></textarea>
+              <p class="text-xs text-gray-500 mt-1">📝 Conseil: Les clients choisissent les services bien décrits! Soyez détaillé et clair.</p>
+            </div>
+
+            <div>
+              <label for="dispo" class="form-label">Votre disponibilité</label>
+              <div class="relative">
+                <input type="text" id="dispo" name="dispo" placeholder="ex: Lundi-Vendredi 18h-20h, Week-end flexible" class="form-input pl-10" required />
+                <i class="fas fa-clock absolute left-3 top-3.5 text-gray-400"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terms -->
+        <div class="p-4 bg-sky-50 border-l-4 border-sky-600 rounded-lg">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" name="terms" required class="w-5 h-5 mt-1 text-sky-600 rounded" />
+            <span class="text-sm text-gray-700">
+              J'accepte les <a href="#" class="text-sky-600 hover:underline font-semibold">conditions d'utilisation</a> et je m'engage à fournir un service de qualité et professionnel
+            </span>
+          </label>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="flex gap-4">
+          <button type="submit" class="btn btn-primary btn-lg flex-1 transform hover:scale-105 transition-transform duration-300">
+            <i class="fas fa-check mr-2"></i> Proposer mon service
+          </button>
+          <a href="/trouver" class="btn btn-ghost btn-lg flex-1 text-center hover:bg-gray-100">
+            <i class="fas fa-times mr-2"></i> Annuler
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Benefits Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="card card-hover text-center animate-slide-up">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-pink-100 rounded-full mb-4">
+          <i class="fas fa-rocket text-2xl text-pink-600"></i>
+        </div>
+        <h4 class="font-bold text-gray-900 mb-2">C'est facile</h4>
+        <p class="text-sm text-gray-600">Créez votre profil en moins de 2 minutes et commencez à recevoir des demandes</p>
+      </div>
+
+      <div class="card card-hover text-center animate-slide-up animate-delay-100">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+          <i class="fas fa-money-bill-wave text-2xl text-green-600"></i>
+        </div>
+        <h4 class="font-bold text-gray-900 mb-2">Bien rémunéré</h4>
+        <p class="text-sm text-gray-600">Fixez vos propres tarifs et gagnez de l'argent selon votre disponibilité</p>
+      </div>
+
+      <div class="card card-hover text-center animate-slide-up animate-delay-200">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-sky-100 rounded-full mb-4">
+          <i class="fas fa-shield-alt text-2xl text-sky-600"></i>
+        </div>
+        <h4 class="font-bold text-gray-900 mb-2">Sécurisé</h4>
+        <p class="text-sm text-gray-600">Plateforme vérifiée, paiements sécurisés et support client disponible 24/7</p>
+      </div>
+    </div>
+  </div>
 
   <%- include('partials/footer') %>
 
-  <% if (typeof success !== "undefined") { %>
-  <div class="success"><%= success %></div>
-  <% } %>
-  <% if (typeof errors !== "undefined" && errors.length > 0) { %>
-  <ul class="error">
-    <% errors.forEach(function(error) { %>
-      <li><%= error.msg %></li>
-    <% }); %>
-  </ul>
-  <% } %>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.getElementById('proposerForm');
 
-<script>
-  document.getElementById("propositionForm").addEventListener("submit", function(e) {
-    e.preventDefault();
+      form.addEventListener('submit', function(e) {
+        // Client-side validation
+        const inputs = this.querySelectorAll('input[required], textarea[required], select[required]');
+        let isValid = true;
 
-    const form = this;
-    const data = Object.fromEntries(new FormData(form).entries());
+        inputs.forEach(input => {
+          if (!input.value.trim()) {
+            isValid = false;
+            input.classList.add('border-red-500');
+            input.classList.remove('border-gray-200');
+          } else {
+            input.classList.remove('border-red-500');
+            input.classList.add('border-gray-200');
+          }
+        });
 
-    // ✅ Envoie l'email via EmailJS
-    emailjs.send("service_3ptka06", "template_t9hzjba", {
-      nom: data.nom,
-      competence: data.competence,
-      dispo: data.dispo,
-      niveau: data.niveau,
-      email: data.email,
-      categorie: data.categorie
-    }).then(function(response) {
-      alert("Merci ! Ta candidature a été envoyée à l’équipe.");
-      form.reset();
-      window.location.href = "merci.html"; // redirection après envoi
-    }, function(error) {
-      alert("Erreur lors de l'envoi. Réessaie plus tard.");
-      console.log(error);
+        if (!isValid) {
+          e.preventDefault();
+          alert('Veuillez remplir tous les champs obligatoires');
+          return false;
+        }
+
+        // Disable button during submission
+        const submitBtn = this.querySelector('button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Envoi en cours...';
+        }
+      });
     });
-
-    // Optionnel : sauvegarder localement pour debug
-    /*
-    let existants = JSON.parse(localStorage.getItem(data.categorie)) || [];
-    existants.push(data);
-    localStorage.setItem(data.categorie, JSON.stringify(existants));
-    */
-  });
-
-
-
-  // Définir un "admin" simulé (dans une vraie version ce serait via un login sécurisé)
-const estAdmin = localStorage.getItem("admin") === "true";
-
-if (estAdmin) {
-  const navLinks = document.getElementById("navLinks");
-  const adminLink = document.createElement("li");
-  adminLink.innerHTML = `<a href="admin.html">Admin 🔒</a>`;
-  navLinks.appendChild(adminLink);
-}
-</script>
+  </script>
 </body>
 </html>
