@@ -279,19 +279,32 @@ app.get("/register", preventAuthenticatedAccess, (req, res) => {
 });
 
 // Inscription (POST)
-app.post("/register", authLimiter, csrfProtection, async (req, res) => {
+app.post("/register", csrfProtection, async (req, res) => {
   try {
+    // registration request logged
+    console.log('Body:', { 
+      username: req.body.username, 
+      email: req.body.email, 
+      password: req.body.password ? '***' : 'MISSING',
+      confirmPassword: req.body.confirmPassword ? '***' : 'MISSING'
+    });
+    
     // Validation complète
     const validation = validateRegistration(req.body);
+    console.log('Validation result:', { isValid: validation.isValid, errors: validation.errors });
+    
     if (!validation.isValid) {
       return res.render("register", {
         user: null,
+        username: req.body.username || '',
+        email: req.body.email || '',
         errors: validation.errors,
         csrfToken: req.csrfToken()
       });
     }
 
     const { username, email, password } = validation.data;
+    console.log('Validated data:', { username, email, password: '***' });
 
     // Vérifie si l'utilisateur existe
     const existingUser = await User.findOne({
@@ -302,6 +315,8 @@ app.post("/register", authLimiter, csrfProtection, async (req, res) => {
       const field = existingUser.email === email ? 'Email' : 'Username';
       return res.render("register", {
         user: null,
+        username: req.body.username || '',
+        email: req.body.email || '',
         errors: [`${field} déjà utilisé`],
         csrfToken: req.csrfToken()
       });
@@ -314,19 +329,38 @@ app.post("/register", authLimiter, csrfProtection, async (req, res) => {
       password
     });
 
+    console.log('Creating user:', { username, email });
     await newUser.save();
+    console.log('User created successfully:', newUser._id);
 
     // Connecte automatiquement l'utilisateur
     req.session.userId = newUser._id;
-    req.session.save(() => {
+    console.log('Session set:', { userId: req.session.userId });
+    
+    // Save session et redirige après
+    req.session.save(function(err) {
+      if (err) {
+        console.error('❌ Session save failed:', err);
+        return res.render("register", {
+          user: null,
+          username: req.body.username || '',
+          email: req.body.email || '',
+          errors: ['Erreur de session: ' + err.message],
+          csrfToken: req.csrfToken()
+        });
+      }
+      console.log('✅ Session saved, redirecting to /');
       res.redirect("/");
     });
 
   } catch (err) {
-    console.error('Registration error:', err);
+    console.error('❌ Registration error:', err.message);
+    console.error('Stack:', err.stack);
     res.render("register", {
       user: null,
-      errors: ['Erreur lors de l\'inscription'],
+      username: req.body.username || '',
+      email: req.body.email || '',
+      errors: ['Erreur lors de l\'inscription: ' + err.message],
       csrfToken: req.csrfToken()
     });
   }
@@ -341,34 +375,50 @@ app.get("/login", preventAuthenticatedAccess, (req, res) => {
   });
 });
 
-// Connexion (POST)
-app.post("/login", authLimiter, csrfProtection, async (req, res) => {
+// Connexion (POST) — accepte email OU username (cas-insensible)
+app.post("/login", csrfProtection, async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email: identifier, password } = req.body; // `email` field may contain username
+    // login request debug info
+    console.log('Login identifier present:', !!identifier);
 
     // Validation minimale
-    if (!email || !password) {
+    if (!identifier || !password) {
       return res.render("login", {
         user: null,
-        errors: ['Email et mot de passe requis'],
+        errors: ['Identifiant et mot de passe requis'],
         csrfToken: req.csrfToken()
       });
     }
 
-    // Recherche l'utilisateur
-    const user = await User.findOne({ email: email.toLowerCase().trim() }).select('+password');
+    const idTrim = identifier.trim();
+    let user = null;
+
+    // Helper to escape regex
+    const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    if (idTrim.includes('@')) {
+      // Traiter comme email
+      const normalizedEmail = idTrim.toLowerCase();
+      user = await User.findOne({ email: normalizedEmail }).select('+password');
+      console.log('Searched by email:', normalizedEmail, 'found:', !!user);
+    } else {
+      // Traiter comme username (cas-insensible)
+      const usernameRegex = new RegExp('^' + escapeRegExp(idTrim) + '$', 'i');
+      user = await User.findOne({ username: usernameRegex }).select('+password');
+      console.log('Searched by username:', idTrim, 'found:', !!user);
+    }
 
     if (!user) {
-      // Ne révèle pas si l'email existe ou non (prévention enumeration)
       return res.render("login", {
         user: null,
-        errors: ['Email ou mot de passe incorrect'],
+        errors: ['Identifiant ou mot de passe incorrect'],
         csrfToken: req.csrfToken()
       });
     }
 
     // Vérifie si le compte est verrouillé
-    if (user.isLocked()) {
+    if (user.isLocked && typeof user.isLocked === 'function' && user.isLocked()) {
       const lockTime = Math.ceil((user.lockUntil - Date.now()) / 60000);
       return res.render("login", {
         user: null,
@@ -381,17 +431,21 @@ app.post("/login", authLimiter, csrfProtection, async (req, res) => {
     const isMatch = await user.comparePassword(password);
 
     if (!isMatch) {
-      // Incrémente les tentatives échouées
-      await user.incLoginAttempts();
+      // Incrémente les tentatives échouées si la méthode existe
+      if (user.incLoginAttempts && typeof user.incLoginAttempts === 'function') {
+        await user.incLoginAttempts();
+      }
       return res.render("login", {
         user: null,
-        errors: ['Email ou mot de passe incorrect'],
+        errors: ['Identifiant ou mot de passe incorrect'],
         csrfToken: req.csrfToken()
       });
     }
 
     // Réinitialise les tentatives
-    await user.resetLoginAttempts();
+    if (user.resetLoginAttempts && typeof user.resetLoginAttempts === 'function') {
+      await user.resetLoginAttempts();
+    }
 
     // Met à jour le dernier login
     user.lastLogin = new Date();
@@ -400,7 +454,6 @@ app.post("/login", authLimiter, csrfProtection, async (req, res) => {
     // Crée la session
     req.session.userId = user._id;
     req.session.save(() => {
-      // Redirige vers l'URL de retour ou l'accueil
       const returnTo = req.session.returnTo || '/';
       delete req.session.returnTo;
       res.redirect(returnTo);
@@ -561,47 +614,97 @@ app.get("/proposer", requireAuth, (req, res) => {
 // Proposer un service (POST)
 app.post('/proposer', requireAuth, csrfProtection, async (req, res) => {
   try {
+    // Debug info
+    console.log('📝 POST /proposer - Session userId:', req.session?.userId);
+    console.log('📝 POST /proposer - req.user:', req.user?.username || 'undefined');
+    console.log('📝 POST /proposer - req.body:', req.body);
+
     // Validation complète
     const validation = validateProposition(req.body);
+    console.log('✓ Validation result:', { isValid: validation.isValid, errors: validation.errors?.length || 0, messages: validation.errors });
 
     if (!validation.isValid) {
+      console.log('❌ Validation failed, returning form with errors:', validation.errors);
       return res.render("proposer", {
-        user: res.locals.user,
+        user: req.user,
         errors: validation.errors,
         success: null,
+        formData: req.body,
         csrfToken: req.csrfToken()
       });
     }
 
-    // Crée la proposition
+    // Get userId from session (requireAuth ensures it exists)
+    const userId = req.session.userId;
+    if (!userId) {
+      console.error('❌ NO USER ID FOUND - Session:', req.session);
+      return res.status(401).render("proposer", {
+        user: req.user,
+        errors: ['Erreur: Vous avez été déconnecté. Veuillez vous reconnecter.'],
+        success: null,
+        formData: req.body,
+        csrfToken: req.csrfToken()
+      });
+    }
+
+    // Crée la proposition avec tous les champs du formulaire
+    // IMPORTANT: Use validation.data (sanitized) instead of req.body
     const proposition = new Proposition({
-      userId: req.session.userId,
-      ...validation.data
+      userId: userId,  // userId from session is already valid
+      nom: validation.data.nom,
+      titre: validation.data.titre,
+      description: validation.data.description,
+      categorie: validation.data.categorie,
+      competence: validation.data.competence || '',
+      niveau: validation.data.niveau,
+      dispo: validation.data.dispo,
+      email: validation.data.email,
+      contact: validation.data.contact || '',
+      prix: validation.data.prix ? parseFloat(validation.data.prix) : 0,  // Use validation.data.prix
+      status: 'approved',  // Auto-approve for now
+      isVisible: true      // Make visible immediately
     });
 
+    console.log('💾 Saving proposition:', { titre: proposition.titre, categorie: proposition.categorie, userId: proposition.userId });
     await proposition.save();
+    console.log('✅ Proposition saved with ID:', proposition._id);
 
     return res.render("proposer", {
-      user: res.locals.user,
+      user: req.user,
       errors: [],
-      success: "Service proposé! Un administrateur le validera bientôt.",
+      success: "✨ Service proposé avec succès! Votre offre est maintenant visible sur la plateforme.",
+      formData: {},
       csrfToken: req.csrfToken()
     });
 
   } catch (err) {
-    console.error('Proposer error:', err);
+    console.error('❌ ERROR in POST /proposer:', err.message);
+    console.error('Stack:', err.stack);
+    
+    // Make sure user is still logged in
+    if (!req.session.userId) {
+      console.error('⚠️ Session lost during error!');
+      return res.redirect('/login');
+    }
+    
     res.render("proposer", {
-      user: res.locals.user,
-      errors: ['Erreur lors de l\'envoi'],
+      user: req.user,
+      errors: ['Erreur lors de la création du service: ' + err.message],
       success: null,
+      formData: req.body,
       csrfToken: req.csrfToken()
     });
   }
 });
 
 // ===========================
-// 10. ROUTES ADMIN
+// 10. ROUTES SERVICES (PHASE 3)
 // ===========================
+
+/**
+ * PROPOSITION ROUTES
+ * Gestion complète des services/propositions
+ */
 
 // Dashboard admin
 app.get("/admin", requireAdmin, async (req, res) => {
@@ -755,65 +858,6 @@ app.post('/admin/propositions/reject/:id', requireAdmin, csrfProtection, async (
  * Gestion complète des services/propositions
  */
 
-// GET: Afficher le formulaire de création (page /proposer)
-app.get('/proposer', requireAuth, (req, res) => {
-  res.render('proposer', {
-    user: req.user,
-    csrfToken: req.csrfToken(),
-    categories: ['Cours', 'Dépannage', 'Design', 'Rédaction', 'Traduction', 'Autre']
-  });
-});
-
-// POST: Créer une nouvelle proposition
-app.post('/proposer', requireAuth, csrfProtection, async (req, res) => {
-  try {
-    // Valide les données
-    const { titre, description, categorie, niveau, prix, dispo } = req.body;
-    
-    // Validation rapide
-    if (!titre || !description || !categorie) {
-      return res.status(400).json({
-        success: false,
-        message: 'Champs obligatoires manquants'
-      });
-    }
-
-    // Crée la proposition
-    const proposition = new Proposition({
-      titre: titre.trim(),
-      description: description.trim(),
-      categorie,
-      niveau: niveau || 'Intermediate',
-      prix: parseFloat(prix) || 0,
-      dispo: dispo || 'Flexible',
-      userId: req.user._id,
-      email: req.user.email,
-      status: 'pending', // Attente de modération
-      views: 0,
-      contacts: 0
-    });
-
-    await proposition.save();
-    
-    logger.info('Nouvelle proposition créée', {
-      propositionId: proposition._id,
-      userId: req.user._id,
-      titre: proposition.titre
-    });
-
-    res.status(201).json({
-      success: true,
-      message: 'Service proposé! En attente de modération.',
-      propositionId: proposition._id
-    });
-  } catch (err) {
-    logger.error('Erreur création proposition', { error: err.message });
-    res.status(500).json({
-      success: false,
-      message: 'Erreur lors de la création du service'
-    });
-  }
-});
 
 // GET: Lister tous les services (publiés)
 app.get('/services', async (req, res) => {

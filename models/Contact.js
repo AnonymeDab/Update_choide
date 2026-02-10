@@ -46,10 +46,18 @@ const contactSchema = new mongoose.Schema({
       'account-problem',
       'service-complaint',
       'partnership',
+      'feedback',
+      'accessibility',
+      'feature-request',
+      'bug-report',
       'other'
     ],
     default: 'general-inquiry'
   },
+  // Suivi et feedback
+  followUp: { type: Boolean, default: false },
+  feedbackScore: { type: Number, min: 1, max: 5 },
+  accessibilityNeed: { type: String },
 
   // Statut
   status: {
@@ -136,5 +144,11 @@ contactSchema.statics.findUnread = function() {
 contactSchema.statics.findAssignedTo = function(adminId) {
   return this.find({ assignedTo: adminId, status: { $ne: 'closed' } });
 };
+
+/**
+ * INDEXES pour optimiser les requêtes
+ */
+contactSchema.index({ userId: 1 });
+contactSchema.index({ status: 1, createdAt: -1 }); // Messages non traités
 
 module.exports = mongoose.model('Contact', contactSchema);

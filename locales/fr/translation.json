@@ -13,7 +13,9 @@
     "register": "Inscription",
     "logout": "Déconnexion",
     "account": "Mon compte",
-    "admin": "Admin"
+    "admin": "Admin",
+    "contact": "Contact",
+    "legal": "Mentions légales"
   },
   "auth": {
     "email": "Adresse email",
@@ -34,7 +36,7 @@
     "register_error": "Erreur lors de l'inscription",
     "email_required": "L'email est requis",
     "password_required": "Le mot de passe est requis",
-    "password_min": "Le mot de passe doit avoir au moins 8 caractères",
+    "password_min": "Le mot de passe doit contenir au moins 1 caractère",
     "username_required": "Le nom d'utilisateur est requis",
     "welcome": "Bienvenue ! Connectez-vous à votre compte",
     "create_account": "Créez votre compte ChouAide",
@@ -122,5 +124,8 @@
     "back_home": "Retour à l'accueil",
     "fast": "Rapide & Simple",
     "secure": "Sécurisé",
-    "community": "Communauté"
+    "community": "Communauté",
+    "all_rights_reserved": "Tous droits réservés.",
+    "made_with_love": "Fait avec",
+    "for_students": "pour les étudiants"
   }

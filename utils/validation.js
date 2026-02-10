@@ -20,22 +20,24 @@ const validateEmail = (email) => {
  * - Au moins une minuscule
  * - Au moins un chiffre
  */
+// NOTE: validation assouplie pour faciliter l'inscription (aucune contrainte forte)
 const validatePassword = (password) => {
-  if (!password || typeof password !== 'string' || password.length < 8) return false;
-  const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.{8,})$/;
-  return regex.test(password);
+  // Accepte tout mot de passe non vide (backend n'impose plus de règles strictes)
+  if (!password || typeof password !== 'string' || password.length < 1) return false;
+  return true;
 };
 
 /**
  * Validation d'un username
  * - 3 à 30 caractères
- * - Lettres, chiffres, tirets, underscores
+ * - Lettres (Unicode), chiffres, espaces, tirets, underscores
  */
 const validateUsername = (username) => {
   if (!username || typeof username !== 'string') return false;
   const trimmed = username.trim();
   if (trimmed.length < 3 || trimmed.length > 30) return false;
-  return /^[a-zA-Z0-9_-]+$/.test(trimmed);
+  // Autorise lettres Unicode, chiffres, espaces, traits d'union et underscores
+  return /^[\p{L}0-9 _-]+$/u.test(trimmed);
 };
 
 /**
@@ -96,13 +98,14 @@ const sanitizeObject = (obj) => {
  * Validation d'une catégorie de service
  */
 const VALID_CATEGORIES = [
-  'courses',
+  'cours',
   'tech',
   'design',
   'langues',
   'traduction',
   'redaction',
   'programmation',
+  'depannage',  // Added from existing data
   'autres'
 ];
 
@@ -113,12 +116,32 @@ const validateCategory = (category) => {
 
 /**
  * Validation d'un niveau de compétence
+ * Accepte les niveaux classiques ET les années d'études
  */
 const VALID_LEVELS = [
+  // Niveaux classiques
   'debutant',
   'intermediaire',
   'confirme',
-  'expert'
+  'expert',
+  // Années d'études (anciennes données)
+  'bac',
+  'bac+1',
+  'bac+2',
+  'bac+3',
+  'bac+4',
+  'bac+5',
+  'l1',
+  'l2',
+  'l3',
+  'm1',
+  'm2',
+  // Formats sans +
+  'bac1',
+  'bac2',
+  'bac3',
+  'bac4',
+  'bac5'
 ];
 
 const validateLevel = (level) => {
@@ -128,13 +151,31 @@ const validateLevel = (level) => {
 
 /**
  * Validation d'une disponibilité
+ * Accepte les formats classiques ET les jours en français
  */
 const VALID_AVAILABILITY = [
+  // Formats anglais (formulaire HTML actuel)
   'flexible',
   'weekends',
   'weekdays',
   'evenings',
-  'mornings'
+  'mornings',
+  // Formats français (anciennes données)
+  'disponible',
+  'indisponible',
+  'sur-demande',
+  // Jours de la semaine
+  'lundi',
+  'mardi',
+  'mercredi',
+  'jeudi',
+  'vendredi',
+  'samedi',
+  'dimanche',
+  // Autres formats
+  'flexible',
+  'jamais',
+  'a discuter'
 ];
 
 const validateAvailability = (availability) => {
@@ -156,11 +197,15 @@ const validateRegistration = (data) => {
     errors.push('Email invalide');
   }
 
-  if (!data.password || !validatePassword(data.password)) {
-    errors.push('Mot de passe faible (min 8 caractères, majuscule, minuscule, chiffre)');
+  // Trim password before validation
+  const password = data.password ? data.password.trim() : '';
+  const confirmPassword = data.confirmPassword ? data.confirmPassword.trim() : '';
+
+  if (!password || !validatePassword(password)) {
+    errors.push('Mot de passe requis');
   }
 
-  if (data.password !== data.confirmPassword) {
+  if (password !== confirmPassword) {
     errors.push('Les mots de passe ne correspondent pas');
   }
 
@@ -170,7 +215,7 @@ const validateRegistration = (data) => {
     data: errors.length === 0 ? {
       username: data.username.trim(),
       email: data.email.trim().toLowerCase(),
-      password: data.password
+      password: password
     } : null
   };
 };

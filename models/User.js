@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 
 const userSchema = new mongoose.Schema({
+  // Schéma utilisateur (indexes ajoutés après la définition du schema)
   // Identité
   username: {
     type: String,
@@ -10,7 +11,8 @@ const userSchema = new mongoose.Schema({
     trim: true,
     minlength: [3, 'Username minimum 3 caractères'],
     maxlength: [30, 'Username maximum 30 caractères'],
-    match: [/^[a-zA-Z0-9_-]+$/, 'Username peut contenir lettres, chiffres, tirets et underscores']
+    // Autorise lettres Unicode, chiffres, espaces, traits d'union et underscores
+    match: [/^[\p{L}0-9 _-]+$/u, 'Username peut contenir lettres (accents), chiffres, espaces, tirets et underscores']
   },
   
   email: {
@@ -25,11 +27,16 @@ const userSchema = new mongoose.Schema({
   password: {
     type: String,
     required: [true, 'Mot de passe requis'],
-    minlength: 8,
+    minlength: 1,
     select: false // Pas inclus par défaut dans les requêtes
   },
 
   // Rôles et permissions
+  role: {
+    type: String,
+    enum: ['user', 'admin', 'moderator'],
+    default: 'user'
+  },
   isAdmin: {
     type: Boolean,
     default: false
@@ -42,7 +49,37 @@ const userSchema = new mongoose.Schema({
     bio: { type: String, maxlength: 500 },
     avatar: { type: String }, // URL de l'avatar
     phone: { type: String },
-    website: { type: String }
+    website: { type: String },
+    // Nouveaux champs profil
+    birthdate: { type: Date },
+    gender: { type: String, enum: ['male', 'female', 'other', ''], default: '' },
+    city: { type: String },
+    country: { type: String },
+    // Réseaux sociaux
+    linkedin: { type: String },
+    twitter: { type: String },
+    facebook: { type: String },
+    instagram: { type: String }
+  },
+
+  // Préférences utilisateur
+  preferences: {
+    language: { type: String, default: 'fr' },
+    darkMode: { type: Boolean, default: false },
+    notifications: { type: Boolean, default: true },
+    accessibility: { type: Boolean, default: false }
+  },
+
+  // Tags, compétences, centres d'intérêt
+  tags: [{ type: String, trim: true }],
+  skills: [{ type: String, trim: true }],
+  interests: [{ type: String, trim: true }],
+
+  // Statistiques utilisateur
+  stats: {
+    servicesCount: { type: Number, default: 0 },
+    reviewsCount: { type: Number, default: 0 },
+    averageRating: { type: Number, min: 0, max: 5, default: 0 }
   },
 
   // Sécurité
@@ -50,6 +87,17 @@ const userSchema = new mongoose.Schema({
     type: Boolean,
     default: false // Email vérifié
   },
+  // Notifications système
+  notifications: [{
+    type: {
+      type: String,
+      enum: ['message', 'review', 'system', 'moderation', 'other'],
+      default: 'other'
+    },
+    content: String,
+    read: { type: Boolean, default: false },
+    createdAt: { type: Date, default: Date.now }
+  }],
 
   verificationToken: { type: String, select: false },
   verificationTokenExpires: { type: Date, select: false },
@@ -164,6 +212,17 @@ userSchema.methods.toPublic = function() {
 };
 
 userSchema.set('timestamps', true);
+
+/**
+ * INDEXES pour optimiser les requêtes
+ * - email: recherches login/inscription fréquentes (indexé via unique:true)
+ * - username: recherches profil utilisateur (indexé via unique:true)
+ * - isAdmin: filtrage rapide des admins
+ * - createdAt: tri par date
+ */
+userSchema.index({ isAdmin: 1 });
+userSchema.index({ createdAt: -1 });
+userSchema.index({ isActive: 1 }); // Pour lister utilisateurs actifs
 
 module.exports = mongoose.model('User', userSchema);
 

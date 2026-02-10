@@ -1,0 +1,467 @@
+/* ====================================
+   CHOUAIDE DESIGN SYSTEM
+   Typography, Colors, Layout
+   ==================================== */
+
+/* ============================================
+   1. TYPOGRAPHIE - Font Face et Setup
+   ============================================ */
+
+:root {
+  /* Font Families */
+  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  
+  /* Font Scale - Modular Scale (1.125) */
+  --fs-xs: 0.75rem;      /* 12px */
+  --fs-sm: 0.875rem;     /* 14px */
+  --fs-base: 1rem;       /* 16px */
+  --fs-lg: 1.125rem;     /* 18px */
+  --fs-xl: 1.25rem;      /* 20px */
+  --fs-2xl: 1.5rem;      /* 24px */
+  --fs-3xl: 1.875rem;    /* 30px */
+  --fs-4xl: 2.25rem;     /* 36px */
+  --fs-5xl: 2.813rem;    /* 45px */
+  --fs-6xl: 3.5rem;      /* 56px */
+  
+  /* Line Heights */
+  --lh-tight: 1.2;
+  --lh-normal: 1.5;
+  --lh-relaxed: 1.75;
+  --lh-loose: 2;
+  
+  /* Letter Spacing */
+  --ls-tight: -0.02em;
+  --ls-normal: 0;
+  --ls-wide: 0.02em;
+  --ls-wider: 0.05em;
+  
+  /* ============================================
+     2. COULEURS - Palette 60-30-10
+     ============================================ */
+  
+  /* Neutres 60% - Grayscale */
+  --color-neutral-50: #f9f9f9;
+  --color-neutral-100: #f3f3f3;
+  --color-neutral-200: #e8e8e8;
+  --color-neutral-300: #d3d3d3;
+  --color-neutral-400: #a8a8a8;
+  --color-neutral-500: #6b6b6b;
+  --color-neutral-600: #4a4a4a;
+  --color-neutral-700: #3a3a3a;
+  --color-neutral-800: #2a2a2a;
+  --color-neutral-900: #1a1a1a;
+  
+  /* Secondaires 30% - Brand colors */
+  --color-primary: #667eea;      /* Bleu-violet */
+  --color-primary-dark: #5568d3;
+  --color-primary-light: #8a9eff;
+  --color-secondary: #764ba2;    /* Violet */
+  --color-secondary-dark: #5a3980;
+  --color-secondary-light: #9b6bc4;
+  
+  /* Accentuation 10% - Highlight/Call-to-action */
+  --color-accent-success: #10b981;  /* Vert */
+  --color-accent-warning: #f59e0b;  /* Orange */
+  --color-accent-error: #ef4444;    /* Rouge */
+  --color-accent-info: #06b6d4;     /* Cyan */
+  
+  /* ============================================
+     3. SPACING SYSTEM - 8pt Grid
+     ============================================ */
+  
+  --space-xs: 0.25rem;   /* 4px */
+  --space-sm: 0.5rem;    /* 8px */
+  --space-md: 1rem;      /* 16px */
+  --space-lg: 1.5rem;    /* 24px */
+  --space-xl: 2rem;      /* 32px */
+  --space-2xl: 2.5rem;   /* 40px */
+  --space-3xl: 3rem;     /* 48px */
+  --space-4xl: 4rem;     /* 64px */
+  --space-5xl: 5rem;     /* 80px */
+  
+  /* ============================================
+     4. Z-INDEX
+     ============================================ */
+  --z-dropdown: 10;
+  --z-sticky: 20;
+  --z-fixed: 30;
+  --z-modal-backdrop: 40;
+  --z-modal: 50;
+  --z-tooltip: 60;
+}
+
+/* ============================================
+   2. BASE STYLES
+   ============================================ */
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-primary);
+  font-size: var(--fs-base);
+  line-height: var(--lh-normal);
+  color: var(--color-neutral-700);
+  background-color: var(--color-neutral-50);
+  letter-spacing: var(--ls-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================
+   3. HEADINGS - Typography Hierarchy
+   ============================================ */
+
+h1 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-5xl);
+  font-weight: 800;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-tight);
+  margin: 0;
+  color: var(--color-neutral-900);
+}
+
+h2 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-4xl);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-tight);
+  margin: 0 0 var(--space-md) 0;
+  color: var(--color-neutral-900);
+}
+
+h3 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-normal);
+  margin: 0 0 var(--space-sm) 0;
+  color: var(--color-neutral-800);
+}
+
+h4 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: var(--lh-normal);
+  margin: 0 0 var(--space-sm) 0;
+  color: var(--color-neutral-800);
+}
+
+h5 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: var(--lh-normal);
+  margin: 0;
+  color: var(--color-neutral-800);
+}
+
+h6 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  line-height: var(--lh-normal);
+  margin: 0;
+  color: var(--color-neutral-700);
+}
+
+/* ============================================
+   4. PARAGRAPH & TEXT STYLES
+   ============================================ */
+
+p {
+  margin: 0 0 var(--space-md) 0;
+  line-height: var(--lh-relaxed);
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+/* Body copy */
+.text-body {
+  font-size: var(--fs-base);
+  line-height: var(--lh-relaxed);
+  color: var(--color-neutral-600);
+}
+
+/* Small text */
+.text-small {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--color-neutral-500);
+}
+
+/* Lead paragraph */
+.lead {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-relaxed);
+  color: var(--color-neutral-600);
+  font-weight: 500;
+}
+
+/* ============================================
+   5. BUTTONS - Consistent Style
+   ============================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md) var(--space-lg);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  line-height: var(--lh-normal);
+  border-radius: 0.5rem;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+/* Primary Button */
+.btn-primary {
+  background-color: var(--color-primary);
+  color: white;
+  border-color: var(--color-primary);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+}
+
+/* Secondary Button */
+.btn-secondary {
+  background-color: transparent;
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+/* Accent Button */
+.btn-accent {
+  background-color: var(--color-accent-success);
+  color: white;
+  border-color: var(--color-accent-success);
+}
+
+.btn-accent:hover {
+  background-color: #059669;
+  border-color: #059669;
+}
+
+/* ============================================
+   6. CARDS & CONTAINERS
+   ============================================ */
+
+.card {
+  background-color: white;
+  border-radius: 0.75rem;
+  padding: var(--space-lg);
+  border: 1px solid var(--color-neutral-200);
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.1);
+}
+
+/* ============================================
+   7. FORMS
+   ============================================ */
+
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  padding: var(--space-md);
+  font-size: var(--fs-base);
+  line-height: var(--lh-normal);
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 0.5rem;
+  background-color: white;
+  color: var(--color-neutral-900);
+  transition: all 0.2s ease;
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-label {
+  display: block;
+  margin-bottom: var(--space-sm);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-neutral-700);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+}
+
+/* ============================================
+   8. VISUAL HIERARCHY & LAYOUT
+   ============================================ */
+
+/* Section spacing */
+section {
+  padding: var(--space-5xl) var(--space-md);
+}
+
+@media (max-width: 768px) {
+  section {
+    padding: var(--space-3xl) var(--space-md);
+  }
+}
+
+/* Grid system */
+.container-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--space-lg);
+}
+
+@media (max-width: 1024px) {
+  .container-grid {
+    grid-template-columns: repeat(8, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .container-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ============================================
+   9. PROXIMITY & GROUPING
+   ============================================ */
+
+/* Group related elements */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.group--tight {
+  gap: var(--space-sm);
+}
+
+.group--loose {
+  gap: var(--space-lg);
+}
+
+/* ============================================
+   10. BADGES & TAGS
+   ============================================ */
+
+.badge {
+  display: inline-block;
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  border-radius: 999px;
+  background-color: var(--color-primary);
+  color: white;
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+}
+
+.badge--secondary {
+  background-color: var(--color-secondary);
+}
+
+.badge--success {
+  background-color: var(--color-accent-success);
+}
+
+.badge--warning {
+  background-color: var(--color-accent-warning);
+}
+
+.badge--error {
+  background-color: var(--color-accent-error);
+}
+
+/* ============================================
+   11. UTILITY CLASSES
+   ============================================ */
+
+/* Contrast utilities */
+.text-contrast-low {
+  color: var(--color-neutral-400);
+}
+
+.text-contrast-high {
+  color: var(--color-neutral-900);
+}
+
+/* Text utilities */
+.text-center {
+  text-align: center;
+}
+
+.text-uppercase {
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wider);
+}
+
+/* Alignment utilities */
+.align-top { vertical-align: top; }
+.align-middle { vertical-align: middle; }
+.align-bottom { vertical-align: bottom; }
+
+/* ============================================
+   12. RESPONSIVE UTILITIES
+   ============================================ */
+
+@media (max-width: 768px) {
+  h1 { font-size: var(--fs-4xl); }
+  h2 { font-size: var(--fs-3xl); }
+  h3 { font-size: var(--fs-2xl); }
+  h4 { font-size: var(--fs-lg); }
+  
+  section {
+    padding: var(--space-3xl) var(--space-md);
+  }
+}
+
+@media (max-width: 640px) {
+  h1 { font-size: var(--fs-3xl); }
+  h2 { font-size: var(--fs-2xl); }
+  h3 { font-size: var(--fs-xl); }
+  
+  section {
+    padding: var(--space-2xl) var(--space-md);
+  }
+  
+  .btn {
+    width: 100%;
+  }
+}

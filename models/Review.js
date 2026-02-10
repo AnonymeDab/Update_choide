@@ -51,8 +51,13 @@ const reviewSchema = new mongoose.Schema({
     quality: { type: Number, min: 1, max: 5 },
     communication: { type: Number, min: 1, max: 5 },
     punctuality: { type: Number, min: 1, max: 5 },
-    value: { type: Number, min: 1, max: 5 }
+    value: { type: Number, min: 1, max: 5 },
+    pedagogy: { type: Number, min: 1, max: 5 },
+    reactivity: { type: Number, min: 1, max: 5 }
   },
+  tags: [{ type: String, trim: true }],
+  isAnonymous: { type: Boolean, default: false },
+  moderationNotes: { type: String },
 
   // Statut de modération
   status: {
@@ -149,5 +154,10 @@ reviewSchema.post('save', async function() {
     }
   );
 });
+
+/**
+ * INDEXES pour optimiser les requêtes
+ */
+reviewSchema.index({ propositionId: 1, createdAt: -1 }); // Avis d'une proposition
 
 module.exports = mongoose.model('Review', reviewSchema);

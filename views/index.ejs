@@ -7,169 +7,150 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
   <title>ChouAide | Services Étudiants</title>
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    .hero-gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .feature-card { transition: all 0.3s ease; }
+    .feature-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
+    .floating { animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-12px);} }
+  </style>
 </head>
 <body class="bg-gray-50">
   <%- include('partials/header') %>
 
-  <!-- Hero Section -->
-  <section class="relative bg-gradient-to-br from-sky-50 to-sky-100 overflow-hidden">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-        <!-- Text Content -->
-        <div class="animate-slide-up">
-          <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-            Bienvenue sur <span class="text-gradient">ChouAide</span>
-          </h1>
-          <p class="text-xl text-gray-600 mb-8 leading-relaxed">
-            La plateforme où les étudiants s'entraident. Trouvez les services que vous cherchez ou proposez vos compétences à une communauté de confiance.
-          </p>
-          <div class="flex flex-col sm:flex-row gap-4">
-            <a href="/trouver" class="btn btn-primary text-center">
-              <i class="fas fa-search mr-2"></i> Trouver un service
-            </a>
-            <a href="/proposer" class="btn btn-accent text-center">
-              <i class="fas fa-plus mr-2"></i> Proposer un service
-            </a>
-          </div>
-          <div class="mt-8 flex gap-8">
-            <div class="animate-fade-in">
-              <p class="text-3xl font-bold text-sky-600">500+</p>
-              <p class="text-gray-600">Services actifs</p>
-            </div>
-            <div class="animate-fade-in animate-delay-100">
-              <p class="text-3xl font-bold text-sky-600">1000+</p>
-              <p class="text-gray-600">Utilisateurs</p>
-            </div>
-            <div class="animate-fade-in animate-delay-200">
-              <p class="text-3xl font-bold text-sky-600">4.8★</p>
-              <p class="text-gray-600">Satisfaction</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Image -->
-        <div class="hidden md:flex justify-center">
-          <img src="assets/file_0000000020346230a90444d625b8ac8f.png" alt="Services étudiants" class="max-w-md w-full rounded-2xl shadow-2xl hover:shadow-3xl transition-shadow duration-300" />
-        </div>
-      </div>
-    </div>
-
-    <!-- Decoration -->
-    <div class="absolute top-0 right-0 w-96 h-96 bg-sky-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 -mr-48 -mt-48"></div>
-  </section>
-
-  <!-- Services Section -->
-  <section class="py-20 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-16">
-        <h2 class="section-title">Nos Services</h2>
-        <p class="section-subtitle">Explorez une large gamme de services proposés par nos utilisateurs</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <!-- Service Card 1 -->
-        <a href="/profils?categorie=cours" class="group card-hover animate-slide-up cursor-pointer">
-          <div class="text-4xl mb-4 transform group-hover:scale-110 transition-transform duration-300">
-            <i class="fas fa-book text-sky-600"></i>
-          </div>
-          <h3 class="text-2xl font-bold text-gray-900 mb-3">Cours Particuliers</h3>
-          <p class="text-gray-600 mb-4">Soutien scolaire en mathématiques, langues, sciences et bien d'autres matières.</p>
-          <div class="flex items-center text-sky-600 font-semibold group-hover:gap-2 transition-all duration-300">
-            Découvrir <i class="fas fa-arrow-right ml-2"></i>
-          </div>
-        </a>
-
-        <!-- Service Card 2 -->
-        <a href="/profils?categorie=depannage" class="group card-hover animate-slide-up cursor-pointer animate-delay-100">
-          <div class="text-4xl mb-4 transform group-hover:scale-110 transition-transform duration-300">
-            <i class="fas fa-laptop text-pink-600"></i>
-          </div>
-          <h3 class="text-2xl font-bold text-gray-900 mb-3">Dépannage Tech</h3>
-          <p class="text-gray-600 mb-4">Réparation PC, optimisation système, nettoyage logiciel et assistance informatique.</p>
-          <div class="flex items-center text-sky-600 font-semibold group-hover:gap-2 transition-all duration-300">
-            Découvrir <i class="fas fa-arrow-right ml-2"></i>
-          </div>
-        </a>
-
-        <!-- Service Card 3 -->
-        <a href="/profils?categorie=design" class="group card-hover animate-slide-up cursor-pointer animate-delay-200">
-          <div class="text-4xl mb-4 transform group-hover:scale-110 transition-transform duration-300">
-            <i class="fas fa-paint-brush text-purple-600"></i>
-          </div>
-          <h3 class="text-2xl font-bold text-gray-900 mb-3">Design & Création</h3>
-          <p class="text-gray-600 mb-4">Logos, affiches, design graphique et projets créatifs pour les étudiants.</p>
-          <div class="flex items-center text-sky-600 font-semibold group-hover:gap-2 transition-all duration-300">
-            Découvrir <i class="fas fa-arrow-right ml-2"></i>
-          </div>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA Section -->
-  <section class="py-20 bg-gradient-to-r from-sky-600 to-sky-700 relative overflow-hidden">
+  <!-- Hero -->
+  <section class="relative hero-gradient text-white overflow-hidden py-20">
     <div class="absolute inset-0 opacity-10">
-      <div class="absolute top-0 right-0 w-96 h-96 bg-white rounded-full mix-blend-multiply filter blur-3xl"></div>
+      <div class="absolute top-20 right-10 w-64 h-64 bg-white rounded-full blur-3xl"></div>
+      <div class="absolute bottom-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
     </div>
 
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-      <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">Prêt à commencer ?</h2>
-      <p class="text-xl text-sky-100 mb-8">Rejoignez notre communauté d'étudiants qui s'entraident et se développent ensemble.</p>
-      
-      <div class="flex flex-col sm:flex-row gap-4 justify-center">
-        <a href="/trouver" class="btn bg-white text-sky-600 hover:bg-gray-100 font-bold">
-          <i class="fas fa-search mr-2"></i> Parcourir les services
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div>
+          <div class="inline-block px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full mb-4 text-sm font-semibold">Bienvenue sur ChouAide</div>
+          <h1 class="text-5xl lg:text-6xl font-bold mb-6 leading-tight">Partagez vos compétences<span class="block text-yellow-300">gagnez de l'argent</span></h1>
+          <p class="text-xl text-white/90 mb-8 leading-relaxed">Rejoignez des milliers d'étudiants qui proposent ou trouvent des services : cours particuliers, dépannage informatique, design, et bien plus.</p>
+
+          <div class="flex flex-col sm:flex-row gap-4 mb-8">
+            <a href="/trouver" class="inline-flex items-center justify-center px-8 py-4 bg-white text-purple-600 font-bold rounded-lg hover:bg-gray-50 transition-all duration-300 shadow-xl"><i class="fas fa-search mr-3"></i> Trouver un service</a>
+            <a href="/register" class="inline-flex items-center justify-center px-8 py-4 bg-yellow-400 text-purple-900 font-bold rounded-lg hover:bg-yellow-300 transition-all duration-300 shadow-xl"><i class="fas fa-plus mr-3"></i> Proposer mon service</a>
+          </div>
+
+          <div class="grid grid-cols-3 gap-6 pt-8">
+            <div>
+              <div class="text-3xl font-bold">500+</div>
+              <div class="text-white/80">Étudiants actifs</div>
+            </div>
+            <div>
+              <div class="text-3xl font-bold">1000+</div>
+              <div class="text-white/80">Services proposés</div>
+            </div>
+            <div>
+              <div class="text-3xl font-bold">⭐ 4.8/5</div>
+              <div class="text-white/80">Note moyenne</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative h-96 lg:h-full flex items-center justify-center">
+          <!-- Simple SVG mascot, decorative -->
+          <svg class="w-full h-full floating" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="200" cy="200" r="150" fill="#FFE5B4" opacity="0.3"/>
+            <g transform="translate(200,180)">
+              <circle cx="0" cy="0" r="60" fill="#A855F7"/>
+              <circle cx="-20" cy="-15" r="25" fill="#FFFFFF"/>
+              <circle cx="20" cy="-15" r="25" fill="#FFFFFF"/>
+              <circle cx="-18" cy="-12" r="12" fill="#1F2937"/>
+              <circle cx="22" cy="-12" r="12" fill="#1F2937"/>
+              <path d="M -8 8 Q 0 15 8 8" stroke="#F59E0B" stroke-width="4" fill="none" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features & Categories & CTA (simplified, coherent design) -->
+  <section class="py-20 bg-gray-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-4xl font-bold text-gray-900 mb-4">Comment ça marche</h2>
+        <p class="text-lg text-gray-600">Inscrivez-vous, créez votre profil et commencez à proposer ou trouver des services en quelques minutes.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div class="bg-white p-6 rounded-xl shadow-sm text-center">
+          <div class="text-3xl mb-3"><i class="fas fa-pen-to-square text-purple-600"></i></div>
+          <h3 class="font-semibold mb-2">Créez votre profil</h3>
+          <p class="text-sm text-gray-600">Ajoutez une description, vos compétences et vos disponibilités.</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm text-center">
+          <div class="text-3xl mb-3"><i class="fas fa-magnifying-glass text-purple-600"></i></div>
+          <h3 class="font-semibold mb-2">Trouvez ou proposez</h3>
+          <p class="text-sm text-gray-600">Parcourez les catégories ou publiez une offre en quelques clics.</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm text-center">
+          <div class="text-3xl mb-3"><i class="fas fa-star text-purple-600"></i></div>
+          <h3 class="font-semibold mb-2">Travaillez sereinement</h3>
+          <p class="text-sm text-gray-600">Évaluez et échangez en toute confiance avec la communauté.</p>
+        </div>
+      </div>
+
+      <div class="text-center mb-8">
+        <a href="/register" class="inline-block px-6 py-3 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700">S'inscrire</a>
+        <a href="/profils" class="inline-block ml-4 px-6 py-3 bg-white text-purple-600 rounded-lg font-semibold border border-purple-200 hover:bg-gray-50">Explorer</a>
+      </div>
+
+      <hr class="my-10" />
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <a href="/profils?categorie=cours" class="block p-5 bg-white rounded-lg text-center hover:shadow">
+          <div class="text-2xl"><i class="fas fa-book text-blue-600"></i></div>
+          <div class="font-semibold mt-2">Cours</div>
+          <div class="text-sm text-gray-500">Soutien scolaire</div>
         </a>
-        <a href="/proposer" class="btn btn-accent">
-          <i class="fas fa-plus mr-2"></i> Proposer un service
+        <a href="/profils?categorie=tech" class="block p-5 bg-white rounded-lg text-center hover:shadow">
+          <div class="text-2xl"><i class="fas fa-laptop text-pink-600"></i></div>
+          <div class="font-semibold mt-2">Informatique</div>
+          <div class="text-sm text-gray-500">Dépannage & dev</div>
+        </a>
+        <a href="/profils?categorie=design" class="block p-5 bg-white rounded-lg text-center hover:shadow">
+          <div class="text-2xl"><i class="fas fa-palette text-purple-600"></i></div>
+          <div class="font-semibold mt-2">Design</div>
+          <div class="text-sm text-gray-500">Graphisme & création</div>
+        </a>
+        <a href="/profils?categorie=langues" class="block p-5 bg-white rounded-lg text-center hover:shadow">
+          <div class="text-2xl"><i class="fas fa-globe text-green-600"></i></div>
+          <div class="font-semibold mt-2">Langues</div>
+          <div class="text-sm text-gray-500">Cours & traduction</div>
         </a>
       </div>
+
     </div>
   </section>
 
   <%- include('partials/footer') %>
 
-  <!-- Dark Mode Toggle -->
-  <button id="darkModeToggle" class="fixed bottom-6 right-6 w-12 h-12 bg-sky-600 hover:bg-sky-700 text-white rounded-full shadow-lg flex items-center justify-center transition-all duration-300 z-40 hover:scale-110" aria-label="Toggle dark mode">
-    <i class="fas fa-moon"></i>
-  </button>
-
-  <script src="script.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/js/all.min.js"></script>
+  <script src="/script.js"></script>
   <script>
-    // Dark Mode Toggle
-    const darkModeToggle = document.getElementById('darkModeToggle');
-    const isDarkMode = localStorage.getItem('darkMode') === 'true';
-    
-    if (isDarkMode) {
-      document.body.classList.add('dark-mode');
-      darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
-    }
+    (function(){
+      const darkModeToggle = document.getElementById('darkModeToggle');
+      const isDarkMode = localStorage.getItem('darkMode') === 'true';
+      if (isDarkMode) document.body.classList.add('dark-mode');
+      if (darkModeToggle) {
+        darkModeToggle.addEventListener('click', () => {
+          document.body.classList.toggle('dark-mode');
+          localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        });
+      }
 
-    darkModeToggle.addEventListener('click', () => {
-      document.body.classList.toggle('dark-mode');
-      const isDark = document.body.classList.contains('dark-mode');
-      localStorage.setItem('darkMode', isDark);
-      darkModeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
-    });
-
-    // Animations au scroll
-    const observerOptions = {
-      threshold: 0.1,
-      rootMargin: '0px 0px -100px 0px'
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('animate-slide-up');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, observerOptions);
-
-    document.querySelectorAll('.card, a[href*="/profils"]').forEach(el => {
-      observer.observe(el);
-    });
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('animate-slide-up'); obs.unobserve(e.target); } });
+      }, { threshold: 0.12, rootMargin: '0px 0px -80px 0px' });
+      document.querySelectorAll('.card, .feature-card, a[href*="/profils"]').forEach(el=>observer.observe(el));
+    })();
   </script>
 </body>
 </html>

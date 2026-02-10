@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Proposez vos services étudiants - Partager vos compétences avec la communauté ChouAide.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <title>Proposer un service | ChouAide</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-gray-50">
+  <%- include('partials/header') %>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-r from-purple-600 to-purple-700 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4 animate-slide-up">
+        <i class="fas fa-hand-holding-heart mr-3"></i> Proposer un Service
+      </h1>
+      <p class="text-purple-100 text-lg animate-slide-up animate-delay-100">
+        Partagez vos compétences et aidez d'autres étudiants de la communauté
+      </p>
+    </div>
+  </section>
+
+  <!-- Form Section -->
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="card animate-slide-up mb-8">
+      <div class="flex items-center gap-3 mb-6 p-4 bg-purple-50 rounded-lg border border-purple-200">
+        <i class="fas fa-lightbulb text-2xl text-purple-600"></i>
+        <div>
+          <p class="font-semibold text-gray-900">Conseil:</p>
+          <p class="text-sm text-gray-600">Soyez détaillé dans votre description pour attirer plus de demandes!</p>
+        </div>
+      </div>
+
+      <!-- Success Message (Hidden by default, shown if success variable is set) -->
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div id="successMessage" class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 rounded-lg animate-slide-up">
+          <div class="flex items-start gap-3">
+            <i class="fas fa-check-circle text-green-600 text-xl mt-1"></i>
+            <div>
+              <h4 class="font-bold text-green-900">✅ <%= success %></h4>
+              <p class="text-green-700 text-sm">Votre service est maintenant visible par d'autres étudiants.</p>
+            </div>
+          </div>
+        </div>
+      <% } else { %>
+        <div id="successMessage" class="hidden mb-6 p-4 bg-green-50 border-l-4 border-green-500 rounded-lg animate-slide-up">
+          <div class="flex items-start gap-3">
+            <i class="fas fa-check-circle text-green-600 text-xl mt-1"></i>
+            <div>
+              <h4 class="font-bold text-green-900">✅ Service proposé avec succès!</h4>
+              <p class="text-green-700 text-sm">Merci d'avoir contribué à ChouAide. Votre service est maintenant visible par d'autres étudiants.</p>
+            </div>
+          </div>
+        </div>
+      <% } %>
+
+      <form action="/proposer" method="POST" id="proposerForm" class="space-y-6">
+        <!-- Token CSRF (Sécurité) -->
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <!-- Service Details -->
+        <div class="border-b-2 border-gray-200 pb-6">
+          <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i class="fas fa-briefcase text-pink-600"></i> Détails du Service
+          </h3>
+
+          <div class="space-y-4">
+            <!-- Titre -->
+            <div>
+              <label for="titre" class="form-label">Titre du service *</label>
+              <div class="relative">
+                <input 
+                  type="text" 
+                  id="titre" 
+                  name="titre" 
+                  placeholder="Ex: Cours de JavaScript pour débutants"
+                  class="form-input pl-10" 
+                  required 
+                  maxlength="100"
+                />
+                <i class="fas fa-heading absolute left-3 top-3.5 text-gray-400"></i>
+              </div>
+              <p class="text-gray-600 text-xs mt-1"><span id="titreCount">0</span>/100 caractères</p>
+            </div>
+
+            <!-- Description -->
+            <div>
+              <label for="description" class="form-label">Description du service *</label>
+              <textarea 
+                id="description" 
+                name="description" 
+                placeholder="Décrivez votre service en détail. Pourquoi quelqu'un devrait-il vous choisir?" 
+                class="form-input resize-vertical min-h-32" 
+                required 
+                maxlength="1000"
+              ></textarea>
+              <p class="text-gray-600 text-xs mt-1"><span id="descriptionCount">0</span>/1000 caractères</p>
+            </div>
+
+            <!-- Catégorie -->
+            <div>
+              <label for="categorie" class="form-label">Catégorie *</label>
+              <select id="categorie" name="categorie" class="form-input" required>
+                <option value="">-- Sélectionner une catégorie --</option>
+                <option value="cours">Cours particuliers</option>
+                <option value="tech">Dépannage informatique</option>
+                <option value="design">Design & Créatif</option>
+                <option value="redaction">Rédaction & Traduction</option>
+                <option value="langues">Langues</option>
+                <option value="programmation">Programmation</option>
+                <option value="autres">Autre</option>
+              </select>
+            </div>
+
+            <!-- Compétences -->
+            <div>
+              <label for="competence" class="form-label">Vos compétences clés</label>
+              <div class="relative">
+                <input 
+                  type="text" 
+                  id="competence" 
+                  name="competence" 
+                  placeholder="Ex: Algèbre, Géométrie, Statistiques" 
+                  class="form-input pl-10" 
+                />
+                <i class="fas fa-star absolute left-3 top-3.5 text-yellow-400"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pricing & Availability -->
+        <div class="border-b-2 border-gray-200 pb-6">
+          <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i class="fas fa-euro-sign text-pink-600"></i> Tarification & Disponibilité
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Prix (optionnel) -->
+            <div>
+              <label for="prix" class="form-label">Prix (€/heure)</label>
+              <div class="relative">
+                <input 
+                  type="number" 
+                  id="prix" 
+                  name="prix" 
+                  placeholder="25"
+                  class="form-input pl-10" 
+                  min="1"
+                  max="200"
+                  step="0.5"
+                />
+                <i class="fas fa-euro-sign absolute left-3 top-3.5 text-gray-400"></i>
+              </div>
+            </div>
+
+            <!-- Niveau *-->
+            <div>
+              <label for="niveau" class="form-label">Niveau *</label>
+              <select id="niveau" name="niveau" class="form-input" required>
+                <option value="">Sélectionner le niveau</option>
+                <option value="debutant">Débutant</option>
+                <option value="intermediaire">Intermédiaire</option>
+                <option value="confirme">Confirmé</option>
+                <option value="expert">Expert</option>
+              </select>
+            </div>
+
+            <!-- Disponibilité *-->
+            <div>
+              <label for="dispo" class="form-label">Disponibilité *</label>
+              <select id="dispo" name="dispo" class="form-input" required>
+                <option value="">Sélectionner la disponibilité</option>
+                <option value="flexible">Flexible</option>
+                <option value="weekdays">En semaine</option>
+                <option value="weekends">Week-end</option>
+                <option value="mornings">Matin</option>
+                <option value="evenings">Soir</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Informations de Contact -->
+        <div class="border-b-2 border-gray-200 pb-6">
+          <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i class="fas fa-phone text-pink-600"></i> Informations de Contact
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Nom *-->
+            <div>
+              <label for="nom" class="form-label">Nom ou Surnom *</label>
+              <input 
+                type="text" 
+                id="nom" 
+                name="nom"
+                value="<%= typeof user !== 'undefined' && user && user.username ? user.username : '' %>" 
+                placeholder="Votre nom ou surnom"
+                class="form-input"
+                minlength="2"
+                required
+              />
+            </div>
+
+            <!-- Email *-->
+            <div>
+              <label for="email" class="form-label">Email *</label>
+              <input 
+                type="email" 
+                id="email" 
+                name="email"
+                value="<%= typeof user !== 'undefined' && user && user.email ? user.email : '' %>" 
+                placeholder="votre@email.com"
+                class="form-input"
+                required
+              />
+            </div>
+
+            <!-- Téléphone (optionnel) -->
+            <div>
+              <label for="contact" class="form-label">Téléphone</label>
+              <input 
+                type="tel" 
+                id="contact" 
+                name="contact"
+                placeholder="+33..."
+                class="form-input"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Terms -->
+        <div class="p-4 bg-sky-50 border-l-4 border-sky-600 rounded-lg">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" name="terms" required class="w-5 h-5 mt-1 text-sky-600 rounded" />
+            <span class="text-sm text-gray-700">
+              J'accepte les <a href="#" class="text-sky-600 hover:underline font-semibold">conditions d'utilisation</a> et je m'engage à fournir un service de qualité et professionnel
+            </span>
+          </label>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="flex gap-4">
+          <button type="submit" class="btn btn-primary btn-lg flex-1 transform hover:scale-105 transition-transform duration-300">
+            <i class="fas fa-check mr-2"></i> Proposer mon service
+          </button>
+          <a href="/trouver" class="btn btn-ghost btn-lg flex-1 text-center hover:bg-gray-100">
+            <i class="fas fa-times mr-2"></i> Annuler
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Benefits Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="card card-hover text-center animate-slide-up">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-pink-100 rounded-full mb-4">
+          <i class="fas fa-rocket text-2xl text-pink-600"></i>
+        </div>
+        <h4 class="font-bold text-gray-900 mb-2">C'est facile</h4>
+        <p class="text-sm text-gray-600">Créez votre profil en moins de 2 minutes et commencez à recevoir des demandes</p>
+      </div>
+
+      <div class="card card-hover text-center animate-slide-up animate-delay-100">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+          <i class="fas fa-money-bill-wave text-2xl text-green-600"></i>
+        </div>
+        <h4 class="font-bold text-gray-900 mb-2">Bien rémunéré</h4>
+        <p class="text-sm text-gray-600">Fixez vos propres tarifs et gagnez de l'argent selon votre disponibilité</p>
+      </div>
+
+      <div class="card card-hover text-center animate-slide-up animate-delay-200">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-sky-100 rounded-full mb-4">
+          <i class="fas fa-shield-alt text-2xl text-sky-600"></i>
+        </div>
+        <h4 class="font-bold text-gray-900 mb-2">Sécurisé</h4>
+        <p class="text-sm text-gray-600">Plateforme vérifiée, paiements sécurisés et support client disponible 24/7</p>
+      </div>
+    </div>
+  </div>
+
+  <%- include('partials/footer') %>
+
+  <script src="modern.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.getElementById('proposerForm');
+      const successMessage = document.getElementById('successMessage');
+
+      form.addEventListener('submit', function(e) {
+        // Client-side validation
+        const inputs = this.querySelectorAll('input[required], textarea[required], select[required]');
+        let isValid = true;
+        let firstInvalidField = null;
+
+        inputs.forEach(input => {
+          if (!input.value.trim()) {
+            isValid = false;
+            input.classList.add('border-red-500', 'bg-red-50');
+            input.classList.remove('border-gray-200', 'border-green-500');
+            if (!firstInvalidField) firstInvalidField = input;
+          } else {
+            input.classList.remove('border-red-500', 'bg-red-50');
+            input.classList.add('border-green-500', 'bg-green-50');
+          }
+        });
+
+        if (!isValid) {
+          e.preventDefault();
+          window.showToast('❌ Veuillez remplir tous les champs obligatoires', 'error', 3000);
+          if (firstInvalidField) {
+            firstInvalidField.focus();
+            firstInvalidField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          return false;
+        }
+
+        // Check terms acceptance
+        const termsCheckbox = this.querySelector('input[name="terms"]');
+        if (!termsCheckbox.checked) {
+          e.preventDefault();
+          window.showToast('❌ Vous devez accepter les conditions d\'utilisation', 'error', 3000);
+          termsCheckbox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return false;
+        }
+
+        // Show loading state
+        const submitBtn = this.querySelector('button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Validation en cours...';
+          submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+
+        // Show success message and toast
+        window.showToast('✅ Validation réussie! Envoi en cours...', 'success', 2000);
+      });
+
+      // Check if page loaded after successful submission
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('success') === '1') {
+        successMessage.classList.remove('hidden');
+        window.showToast('🎉 Votre service a été proposé avec succès!', 'success', 4000);
+        
+        // Scroll to success message
+        setTimeout(() => {
+          successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 300);
+
+        // Reset form
+        form.reset();
+        form.querySelectorAll('input, textarea, select').forEach(input => {
+          input.classList.remove('border-green-500', 'bg-green-50', 'border-red-500', 'bg-red-50');
+          input.classList.add('border-gray-200');
+        });
+      }
+    });
+  </script>
+</body>
+</html>

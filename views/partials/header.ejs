@@ -64,19 +64,34 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", function() {
+  console.log('Header script loaded');
   const userIcon = document.getElementById("userIcon");
   const userPopup = document.getElementById("userPopup");
   const burgerMenu = document.getElementById("burger-menu");
   const mobileNav = document.getElementById("mobile-nav");
 
   if (userIcon && userPopup) {
-    userIcon.addEventListener("click", function(e) {
-      userPopup.classList.toggle("hidden");
-      e.stopPropagation();
+    console.log('User icon and popup elements found');
+    const userBtn = userIcon.querySelector('button');
+    const togglePopup = (e) => {
+      console.log('User icon clicked');
+      userPopup.classList.toggle('hidden');
+      console.log('User popup visible:', !userPopup.classList.contains('hidden'));
+      e && e.stopPropagation();
+    };
+    // attach to container and to inner button to be robust
+    userIcon.addEventListener('click', togglePopup);
+    if (userBtn) userBtn.addEventListener('click', togglePopup);
+
+    // Close when clicking outside
+    document.addEventListener('click', function() {
+      if (!userPopup.classList.contains('hidden')) {
+        userPopup.classList.add('hidden');
+        console.log('User popup hidden by document click');
+      }
     });
-    document.addEventListener("click", function() {
-      userPopup.classList.add("hidden");
-    });
+  } else {
+    console.log('User icon or popup not found', { userIcon: !!userIcon, userPopup: !!userPopup });
   }
 
   if (burgerMenu && mobileNav) {
