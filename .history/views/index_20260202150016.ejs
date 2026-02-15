@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ChouAide - Plateforme de services étudiants. Trouvez ou proposez des services: cours particuliers, dépannage informatique, design et bien plus.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <title>ChouAide | Services Étudiants</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .hero-gradient {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .feature-card {
+      transition: all 0.3s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    .owl-illustration {
+      max-width: 100%;
+      height: auto;
+      filter: drop-shadow(0 10px 30px rgba(0,0,0,0.1));
+    }
+    .floating {
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <%- include('partials/header') %>
+
+  <!-- Hero Section with Mascot -->
+  <section class="relative hero-gradient text-white overflow-hidden py-20">
+    <!-- Floating background elements -->
+    <div class="absolute inset-0 opacity-10">
+      <div class="absolute top-20 right-10 w-64 h-64 bg-white rounded-full blur-3xl"></div>
+      <div class="absolute bottom-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <!-- Left Content -->
+        <div class="animate-slide-up">
+          <div class="inline-block px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full mb-4 text-sm font-semibold">
+            🎓 Bienvenue sur ChouAide
+          </div>
+          <h1 class="text-5xl lg:text-6xl font-bold mb-6 leading-tight">
+            Partagez vos<br/>compétences<span class="block text-yellow-300">gagnez de l'argent</span>
+          </h1>
+          <p class="text-xl text-white/90 mb-8 leading-relaxed">
+            Rejoignez des milliers d'étudiants qui proposent ou trouvent des services : cours particuliers, dépannage informatique, design, et bien plus.
+          </p>
+          
+          <!-- CTA Buttons -->
+          <div class="flex flex-col sm:flex-row gap-4 mb-8">
+            <a href="/trouver" class="inline-flex items-center justify-center px-8 py-4 bg-white text-purple-600 font-bold rounded-lg hover:bg-gray-50 transition-all duration-300 transform hover:scale-105 shadow-xl">
+              <i class="fas fa-search mr-3"></i> Trouver un service
+            </a>
+            <a href="/register" class="inline-flex items-center justify-center px-8 py-4 bg-yellow-400 text-purple-900 font-bold rounded-lg hover:bg-yellow-300 transition-all duration-300 transform hover:scale-105 shadow-xl">
+              <i class="fas fa-plus mr-3"></i> Proposer mon service
+            </a>
+          </div>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-3 gap-6 pt-8">
+            <div>
+              <div class="text-3xl font-bold">500+</div>
+              <div class="text-white/80">Étudiants actifs</div>
+            </div>
+            <div>
+              <div class="text-3xl font-bold">1000+</div>
+              <div class="text-white/80">Services proposés</div>
+            </div>
+            <div>
+              <div class="text-3xl font-bold">⭐ 4.8/5</div>
+              <div class="text-white/80">Note moyenne</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right - Mascot Image -->
+        <div class="relative h-96 lg:h-full flex items-center justify-center">
+          <svg class="w-full h-full floating" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+            <!-- Owl mascot with celebration theme -->
+            <circle cx="200" cy="200" r="150" fill="#FFE5B4" opacity="0.3"/>
+            
+            <!-- Left owl -->
+            <g transform="translate(100, 150)">
+              <circle cx="0" cy="0" r="50" fill="#9333EA"/>
+              <circle cx="-15" cy="-10" r="20" fill="#FFFFFF"/>
+              <circle cx="15" cy="-10" r="20" fill="#FFFFFF"/>
+              <circle cx="-12" cy="-8" r="10" fill="#1F2937"/>
+              <circle cx="18" cy="-8" r="10" fill="#1F2937"/>
+              <ellipse cx="0" cy="15" rx="12" ry="18" fill="#F59E0B"/>
+              <path d="M -30,-30 Q -45,-40 -50,-30" stroke="#9333EA" stroke-width="15" fill="none" stroke-linecap="round"/>
+              <path d="M 30,-30 Q 45,-40 50,-30" stroke="#9333EA" stroke-width="15" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- Center owl (bigger, happy) -->
+            <g transform="translate(200, 180)">
+              <circle cx="0" cy="0" r="60" fill="#A855F7"/>
+              <circle cx="-20" cy="-15" r="25" fill="#FFFFFF"/>
+              <circle cx="20" cy="-15" r="25" fill="#FFFFFF"/>
+              <circle cx="-18" cy="-12" r="12" fill="#1F2937"/>
+              <circle cx="22" cy="-12" r="12" fill="#1F2937"/>
+              <path d="M -8 8 Q 0 15 8 8" stroke="#F59E0B" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <circle cx="0" cy="20" r="8" fill="#F59E0B"/>
+              <path d="M -40,-35 Q -55,-50 -60,-35" stroke="#A855F7" stroke-width="18" fill="none" stroke-linecap="round"/>
+              <path d="M 40,-35 Q 55,-50 60,-35" stroke="#A855F7" stroke-width="18" fill="none" stroke-linecap="round"/>
+              <!-- Diploma in hand -->
+              <rect x="35" y="25" width="35" height="28" fill="#FFFFFF" stroke="#1F2937" stroke-width="2" rx="2"/>
+              <line x1="38" y1="30" x2="68" y2="30" stroke="#F59E0B" stroke-width="2"/>
+              <line x1="38" y1="36" x2="68" y2="36" stroke="#60A5FA" stroke-width="2"/>
+              <line x1="38" y1="42" x2="68" y2="42" stroke="#34D399" stroke-width="2"/>
+            </g>
+
+            <!-- Right owl -->
+            <g transform="translate(300, 150)">
+              <circle cx="0" cy="0" r="50" fill="#9333EA"/>
+              <circle cx="-15" cy="-10" r="20" fill="#FFFFFF"/>
+              <circle cx="15" cy="-10" r="20" fill="#FFFFFF"/>
+              <circle cx="-12" cy="-8" r="10" fill="#1F2937"/>
+              <circle cx="18" cy="-8" r="10" fill="#1F2937"/>
+              <ellipse cx="0" cy="15" rx="12" ry="18" fill="#F59E0B"/>
+              <path d="M -30,-30 Q -45,-40 -50,-30" stroke="#9333EA" stroke-width="15" fill="none" stroke-linecap="round"/>
+              <path d="M 30,-30 Q 45,-40 50,-30" stroke="#9333EA" stroke-width="15" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- Stars -->
+            <text x="80" y="60" font-size="30">⭐</text>
+            <text x="310" y="80" font-size="30">⭐</text>
+            <text x="320" y="250" font-size="25">✨</text>
+            <text x="60" y="280" font-size="25">✨</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl font-bold text-gray-900 mb-4">Comment ça marche ?</h2>
+        <p class="text-xl text-gray-600">Trois étapes simples pour commencer à proposer vos services</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Step 1 -->
+        <div class="feature-card bg-white p-8 rounded-2xl">
+          <div class="text-5xl mb-4">🔍</div>
+          <h3 class="text-2xl font-bold text-gray-900 mb-3">Découvrez</h3>
+          <p class="text-gray-600 mb-4">Parcourez les services disponibles ou créez votre profil pour proposer vos compétences.</p>
+          <ul class="space-y-2 text-sm text-gray-600">
+            <li><i class="fas fa-check text-green-500 mr-2"></i>500+ services disponibles</li>
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Filtres avancés</li>
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Avis vérifiés</li>
+          </ul>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="feature-card bg-white p-8 rounded-2xl border-2 border-purple-500">
+          <div class="text-5xl mb-4">💬</div>
+          <h3 class="text-2xl font-bold text-gray-900 mb-3">Communiquez</h3>
+          <p class="text-gray-600 mb-4">Connectez-vous directement avec les prestataires via messagerie ou WhatsApp.</p>
+          <ul class="space-y-2 text-sm text-gray-600">
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Chat en temps réel</li>
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Intégration WhatsApp</li>
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Réponses rapides</li>
+          </ul>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="feature-card bg-white p-8 rounded-2xl">
+          <div class="text-5xl mb-4">✅</div>
+          <h3 class="text-2xl font-bold text-gray-900 mb-3">Évaluez</h3>
+          <p class="text-gray-600 mb-4">Complétez le service et notez votre expérience pour aider la communauté.</p>
+          <ul class="space-y-2 text-sm text-gray-600">
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Système de notation</li>
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Avis détaillés</li>
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Badges de qualité</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Categories Section -->
+  <section class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl font-bold text-gray-900 mb-4">Services populaires</h2>
+        <p class="text-xl text-gray-600">Explorez les catégories et trouvez exactement ce que vous cherchez</p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <!-- Cours -->
+        <a href="/trouver" class="group bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl hover:shadow-lg transition-all duration-300 text-center">
+          <div class="text-4xl mb-3">📚</div>
+          <h3 class="font-bold text-gray-900">Cours</h3>
+          <p class="text-sm text-gray-600">Soutien scolaire</p>
+        </a>
+
+        <!-- Tech -->
+        <a href="/trouver" class="group bg-gradient-to-br from-pink-50 to-pink-100 p-6 rounded-xl hover:shadow-lg transition-all duration-300 text-center">
+          <div class="text-4xl mb-3">💻</div>
+          <h3 class="font-bold text-gray-900">Informatique</h3>
+          <p class="text-sm text-gray-600">Dépannage, code</p>
+        </a>
+
+        <!-- Design -->
+        <a href="/trouver" class="group bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl hover:shadow-lg transition-all duration-300 text-center">
+          <div class="text-4xl mb-3">🎨</div>
+          <h3 class="font-bold text-gray-900">Design</h3>
+          <p class="text-sm text-gray-600">Créatif & graphisme</p>
+        </a>
+
+        <!-- Langues -->
+        <a href="/trouver" class="group bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl hover:shadow-lg transition-all duration-300 text-center">
+          <div class="text-4xl mb-3">🌍</div>
+          <h3 class="font-bold text-gray-900">Langues</h3>
+          <p class="text-sm text-gray-600">Anglais, espagnol...</p>
+        </a>
+
+        <!-- Musique -->
+        <a href="/trouver" class="group bg-gradient-to-br from-yellow-50 to-yellow-100 p-6 rounded-xl hover:shadow-lg transition-all duration-300 text-center">
+          <div class="text-4xl mb-3">🎵</div>
+          <h3 class="font-bold text-gray-900">Musique</h3>
+          <p class="text-sm text-gray-600">Cours & MAO</p>
+        </a>
+
+        <!-- Sport -->
+        <a href="/trouver" class="group bg-gradient-to-br from-orange-50 to-orange-100 p-6 rounded-xl hover:shadow-lg transition-all duration-300 text-center">
+          <div class="text-4xl mb-3">⚽</div>
+          <h3 class="font-bold text-gray-900">Sport</h3>
+          <p class="text-sm text-gray-600">Coaching, fitness</p>
+        </a>
+
+        <!-- Writing -->
+        <a href="/trouver" class="group bg-gradient-to-br from-red-50 to-red-100 p-6 rounded-xl hover:shadow-lg transition-all duration-300 text-center">
+          <div class="text-4xl mb-3">✍️</div>
+          <h3 class="font-bold text-gray-900">Rédaction</h3>
+          <p class="text-sm text-gray-600">Textes & contenus</p>
+        </a>
+
+        <!-- Plus -->
+        <a href="/trouver" class="group bg-gradient-to-br from-indigo-50 to-indigo-100 p-6 rounded-xl hover:shadow-lg transition-all duration-300 text-center">
+          <div class="text-4xl mb-3">➕</div>
+          <h3 class="font-bold text-gray-900">Autres</h3>
+          <p class="text-sm text-gray-600">Bien d'autres services</p>
+        </a>
+      </div>
+
+      <div class="text-center mt-8">
+        <a href="/trouver" class="inline-block px-8 py-3 bg-purple-600 text-white font-bold rounded-lg hover:bg-purple-700 transition-all duration-300">
+          Voir tous les services →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl font-bold text-gray-900 mb-4">Ils nous font confiance</h2>
+        <p class="text-xl text-gray-600">Découvrez les avis de notre communauté</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Testimonial 1 -->
+        <div class="bg-white p-8 rounded-xl shadow-lg">
+          <div class="flex items-center mb-4">
+            <div class="flex text-yellow-400">⭐⭐⭐⭐⭐</div>
+          </div>
+          <p class="text-gray-600 mb-4">"J'ai trouvé un prof de maths incroyable sur ChouAide. Mes notes ont augmenté en 2 mois!"</p>
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-gradient-to-br from-pink-400 to-purple-500 rounded-full"></div>
+            <div>
+              <p class="font-bold text-gray-900">Sarah M.</p>
+              <p class="text-sm text-gray-600">Étudiante</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="bg-white p-8 rounded-xl shadow-lg">
+          <div class="flex items-center mb-4">
+            <div class="flex text-yellow-400">⭐⭐⭐⭐⭐</div>
+          </div>
+          <p class="text-gray-600 mb-4">"ChouAide m'a permis de gagner 500€ par mois en donnant des cours de programmation!"</p>
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-full"></div>
+            <div>
+              <p class="font-bold text-gray-900">Jean L.</p>
+              <p class="text-sm text-gray-600">Prestataire</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="bg-white p-8 rounded-xl shadow-lg">
+          <div class="flex items-center mb-4">
+            <div class="flex text-yellow-400">⭐⭐⭐⭐⭐</div>
+          </div>
+          <p class="text-gray-600 mb-4">"Plateforme super fiable et sécurisée. Je recommande vivement!"</p>
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full"></div>
+            <div>
+              <p class="font-bold text-gray-900">Marie D.</p>
+              <p class="text-sm text-gray-600">Cliente</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="relative py-20 bg-gradient-to-r from-purple-600 to-pink-600 text-white overflow-hidden">
+    <!-- Background decoration -->
+    <div class="absolute inset-0 opacity-10">
+      <div class="absolute top-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+      <h2 class="text-4xl lg:text-5xl font-bold mb-6">Prêt à commencer ?</h2>
+      <p class="text-xl text-white/90 mb-8">Rejoignez notre communauté d'étudiants dès maintenant</p>
+      
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="/register" class="inline-flex items-center justify-center px-8 py-4 bg-white text-purple-600 font-bold rounded-lg hover:bg-gray-50 transition-all duration-300 transform hover:scale-105 shadow-xl">
+          <i class="fas fa-user-plus mr-3"></i> S'inscrire gratuitement
+        </a>
+        <a href="/trouver" class="inline-flex items-center justify-center px-8 py-4 bg-transparent border-2 border-white text-white font-bold rounded-lg hover:bg-white/10 transition-all duration-300">
+          <i class="fas fa-search mr-3"></i> Découvrir les services
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <%- include('partials/footer') %>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/js/all.min.js"></script>
+<!-- </body>
+</html>
+                <div class="category-icon bg-purple-100 group-hover:bg-purple-200"><i class="fas fa-paint-brush text-purple-600"></i></div>
+                <div class="category-title">Design</div>
+                <div class="category-desc">Graphisme, création visuelle</div>
+              </a>
+              <a href="/trouver#musique" class="category-tile group">
+                <div class="category-icon bg-yellow-100 group-hover:bg-yellow-200"><i class="fas fa-music text-yellow-500"></i></div>
+                <div class="category-title">Musique</div>
+                <div class="category-desc">Cours, MAO, chant...</div>
+              </a>
+              <a href="/trouver#vie" class="category-tile group">
+                <div class="category-icon bg-teal-100 group-hover:bg-teal-200"><i class="fas fa-users text-teal-600"></i></div>
+                <div class="category-title">Vie étudiante</div>
+                <div class="category-desc">Orientation, logement, conseils</div>
+              </a>
+              <a href="/trouver#autre" class="category-tile group">
+                <div class="category-icon bg-gray-200 group-hover:bg-gray-300"><i class="fas fa-ellipsis-h text-gray-600"></i></div>
+                <div class="category-title">Autre</div>
+                <div class="category-desc">Prestations variées</div>
+              </a>
+            </div>
+            <div class="text-center mt-2">
+              <a href="/trouver#toutes-categories" class="inline-block px-6 py-2 bg-white border border-sky-600 text-sky-700 rounded-full font-semibold hover:bg-sky-50 transition-all duration-300">Voir toutes les catégories</a>
+            </div>
+          </div>
+            <style>
+              .category-tile {
+                @apply flex flex-col items-center justify-center p-4 bg-white rounded-xl shadow hover:shadow-lg transition-all duration-300 cursor-pointer border border-transparent hover:border-sky-300;
+                min-width: 120px;
+                min-height: 140px;
+                text-align: center;
+              }
+              .category-icon {
+                @apply w-14 h-14 flex items-center justify-center rounded-full mb-2 text-2xl shadow;
+                transition: background 0.2s;
+              }
+              .category-title {
+                @apply font-bold text-base text-gray-800 mb-1;
+              }
+              .category-desc {
+                @apply text-xs text-gray-500;
+              }
+            </style>
+          </div>
+
+          <div class="mt-8 flex gap-8">
+            <div class="animate-fade-in">
+              <p class="text-3xl font-bold text-sky-600">500+</p>
+              <p class="text-gray-600">Services actifs</p>
+            </div>
+            <div class="animate-fade-in animate-delay-100">
+              <p class="text-3xl font-bold text-sky-600">1000+</p>
+              <p class="text-gray-600">Utilisateurs</p>
+            </div>
+            <div class="animate-fade-in animate-delay-200">
+              <p class="text-3xl font-bold text-sky-600">4.8★</p>
+              <p class="text-gray-600">Satisfaction</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Image --
+        <div class="hidden md:flex justify-center">
+          <img src="assets/file_0000000020346230a90444d625b8ac8f.png" alt="Services étudiants" class="max-w-md w-full rounded-2xl shadow-2xl hover:shadow-3xl transition-shadow duration-300" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Decoration --
+    <div class="absolute top-0 right-0 w-96 h-96 bg-sky-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 -mr-48 -mt-48"></div>
+  </section>
+
+  <!-- Services Section --
+  <section class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <h2 class="section-title">Nos Services</h2>
+        <p class="section-subtitle">Explorez une large gamme de services proposés par nos utilisateurs</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Service Card 1 --
+        <a href="/profils?categorie=cours" class="group card-hover animate-slide-up cursor-pointer">
+          <div class="text-4xl mb-4 transform group-hover:scale-110 transition-transform duration-300">
+            <i class="fas fa-book text-sky-600"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-900 mb-3">Cours Particuliers</h3>
+          <p class="text-gray-600 mb-4">Soutien scolaire en mathématiques, langues, sciences et bien d'autres matières.</p>
+          <div class="flex items-center text-sky-600 font-semibold group-hover:gap-2 transition-all duration-300">
+            Découvrir <i class="fas fa-arrow-right ml-2"></i>
+          </div>
+        </a>
+
+        <!-- Service Card 2 --
+        <a href="/profils?categorie=depannage" class="group card-hover animate-slide-up cursor-pointer animate-delay-100">
+          <div class="text-4xl mb-4 transform group-hover:scale-110 transition-transform duration-300">
+            <i class="fas fa-laptop text-pink-600"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-900 mb-3">Dépannage Tech</h3>
+          <p class="text-gray-600 mb-4">Réparation PC, optimisation système, nettoyage logiciel et assistance informatique.</p>
+          <div class="flex items-center text-sky-600 font-semibold group-hover:gap-2 transition-all duration-300">
+            Découvrir <i class="fas fa-arrow-right ml-2"></i>
+          </div>
+        </a>
+
+        <!-- Service Card 3 --
+        <a href="/profils?categorie=design" class="group card-hover animate-slide-up cursor-pointer animate-delay-200">
+          <div class="text-4xl mb-4 transform group-hover:scale-110 transition-transform duration-300">
+            <i class="fas fa-paint-brush text-purple-600"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-900 mb-3">Design & Création</h3>
+          <p class="text-gray-600 mb-4">Logos, affiches, design graphique et projets créatifs pour les étudiants.</p>
+          <div class="flex items-center text-sky-600 font-semibold group-hover:gap-2 transition-all duration-300">
+            Découvrir <i class="fas fa-arrow-right ml-2"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section --
+  <section class="py-20 bg-gradient-to-r from-sky-600 to-sky-700 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+      <div class="absolute top-0 right-0 w-96 h-96 bg-white rounded-full mix-blend-multiply filter blur-3xl"></div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+      <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">Prêt à commencer ?</h2>
+      <p class="text-xl text-sky-100 mb-8">Rejoignez notre communauté d'étudiants qui s'entraident et se développent ensemble.</p>
+      
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="/trouver" class="btn bg-white text-sky-600 hover:bg-gray-100 font-bold">
+          <i class="fas fa-search mr-2"></i> Parcourir les services
+        </a>
+        <a href="/proposer" class="btn btn-accent">
+          <i class="fas fa-plus mr-2"></i> Proposer un service
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Dark Mode Toggle --
+  <button id="darkModeToggle" class="fixed bottom-6 right-6 w-12 h-12 bg-sky-600 hover:bg-sky-700 text-white rounded-full shadow-lg flex items-center justify-center transition-all duration-300 z-40 hover:scale-110" aria-label="Toggle dark mode">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <script src="script.js"></script>
+  <script>
+    // Dark Mode Toggle
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    const isDarkMode = localStorage.getItem('darkMode') === 'true';
+    
+    if (isDarkMode) {
+      document.body.classList.add('dark-mode');
+      darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+    }
+
+    darkModeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      localStorage.setItem('darkMode', isDark);
+      darkModeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+    });
+
+    // Animations au scroll
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -100px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-slide-up');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.card, a[href*="/profils"]').forEach(el => {
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html> -->

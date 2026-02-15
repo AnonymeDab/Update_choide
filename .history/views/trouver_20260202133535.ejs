@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Trouvez des services étudiants - Cours particuliers, dépannage informatique, design, traduction et bien plus.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <title>Trouver une prestation | ChouAide</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-gray-50">
+  <%- include('partials/header') %>
+
+  <a class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:bg-white focus:text-sky-700 focus:px-3 focus:py-2 focus:rounded" href="#main-content">Aller au contenu</a>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-r from-sky-600 to-sky-700 text-white py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4 animate-slide-up">
+        <i class="fas fa-search mr-3"></i> Trouver une prestation
+      </h1>
+      <p class="text-xl text-sky-100 animate-slide-up animate-delay-100">
+        Parcourez nos catégories et trouvez exactement ce qu'il vous faut parmi les meilleurs étudiants
+      </p>
+      <form class="mt-8 flex justify-center" method="get" action="/profils" role="search" aria-label="Recherche de prestations">
+        <label for="search-hero" class="sr-only">Rechercher</label>
+        <div class="flex w-full max-w-2xl items-center gap-3">
+          <input id="search-hero" name="search" type="search" placeholder="Rechercher une prestation, un mot-clé ou un prestataire" aria-describedby="search-help-hero" class="flex-1 px-4 py-3 rounded-l-lg border-0 focus:outline-none bg-white text-sky-700" />
+          <button type="submit" class="px-6 py-3 bg-white text-sky-700 font-semibold rounded-r-lg hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-white">Rechercher</button>
+        </div>
+        <div id="search-help-hero" class="sr-only">Entrez un mot-clé, une catégorie ou le nom d'un prestataire puis appuyez sur Entrée.</div>
+      </form>
+    </div>
+  </section>
+  
+  <!-- Quick Navigation Tabs (moved into hero for visual coherence) -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10 mb-12">
+    <nav aria-label="Catégories" class="mb-4">
+      <ul class="flex flex-wrap gap-2 justify-center mb-2 list-none p-0" role="list">
+        <li role="listitem"><a href="/profils?categorie=cours" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full font-semibold transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-400" aria-label="Soutien scolaire"><i class="fas fa-book mr-2" aria-hidden="true"></i> Soutien scolaire</a></li>
+        <li role="listitem"><a href="/profils?categorie=depannage" class="inline-flex items-center px-4 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-full font-semibold transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-pink-400" aria-label="Informatique"><i class="fas fa-laptop mr-2" aria-hidden="true"></i> Informatique</a></li>
+        <li role="listitem"><a href="/profils?categorie=design" class="inline-flex items-center px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-full font-semibold transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-400" aria-label="Design"><i class="fas fa-paint-brush mr-2" aria-hidden="true"></i> Design</a></li>
+        <li role="listitem"><a href="/profils?categorie=traduction" class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-full font-semibold transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-green-400" aria-label="Langues"><i class="fas fa-language mr-2" aria-hidden="true"></i> Langues</a></li>
+        <li role="listitem"><a href="/profils" class="inline-flex items-center px-4 py-2 bg-gray-400 hover:bg-gray-500 text-white rounded-full font-semibold transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gray-400" aria-label="Autre"><i class="fas fa-ellipsis-h mr-2" aria-hidden="true"></i> Autre</a></li>
+      </ul>
+    </nav>
+    <div class="text-center mt-2">
+      <a href="#toutes-categories" class="inline-block px-6 py-2 bg-white border border-sky-600 text-sky-700 rounded-full font-semibold hover:bg-sky-50 transition-all duration-300">Voir toutes les catégories</a>
+    </div>
+  </div>
+
+  <!-- Services Grid -->
+  <main id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+    <!-- Section Cours -->
+    <div id="cours" class="mb-16">
+      <div class="mb-8">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">
+          <i class="fas fa-book text-blue-600 mr-3"></i> Cours & Soutien Scolaire
+        </h2>
+        <p class="text-gray-600">Trouvez des tuteurs qualifiés pour améliorer vos résultats académiques</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" role="list">
+        <a href="/profils?categorie=cours" class="group card-hover animate-slide-up focus:outline-none focus:ring-2 focus:ring-blue-400" role="listitem" aria-labelledby="cours-gen" aria-describedby="cours-gen-desc">
+          <div class="flex flex-col items-center text-center mb-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300" aria-hidden="true">
+              <i class="fas fa-book text-3xl text-blue-600" aria-hidden="true"></i>
+            </div>
+            <h3 id="cours-gen" class="text-xl font-bold text-gray-900 group-hover:text-blue-600 transition-colors">Cours Généraux</h3>
+          </div>
+          <p id="cours-gen-desc" class="text-gray-600 text-center text-sm mb-4">Mathématiques • Français • Histoire • Géographie</p>
+          <div class="text-center">
+            <span class="inline-block px-4 py-2 bg-blue-50 text-blue-600 rounded-full text-sm font-semibold group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">
+              Voir les tuteurs <span class="sr-only">pour Cours Généraux</span> <i class="fas fa-arrow-right ml-2" aria-hidden="true"></i>
+            </span>
+          </div>
+        </a>
+
+        <a href="/profils?categorie=cours&sub=sciences" class="group card-hover animate-slide-up animate-delay-100 focus:outline-none focus:ring-2 focus:ring-indigo-400" role="listitem" aria-labelledby="sciences" aria-describedby="sciences-desc">
+          <div class="flex flex-col items-center text-center mb-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-indigo-100 to-indigo-200 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300" aria-hidden="true">
+              <i class="fas fa-flask text-3xl text-indigo-600" aria-hidden="true"></i>
+            </div>
+            <h3 id="sciences" class="text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition-colors">Sciences</h3>
+          </div>
+          <p id="sciences-desc" class="text-gray-600 text-center text-sm mb-4">Chimie • Physique • Biologie • SVT</p>
+          <div class="text-center">
+            <span class="inline-block px-4 py-2 bg-indigo-50 text-indigo-600 rounded-full text-sm font-semibold group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300">
+              Voir les tuteurs <span class="sr-only">pour Sciences</span> <i class="fas fa-arrow-right ml-2" aria-hidden="true"></i>
+            </span>
+          </div>
+        </a>
+
+        <a href="/profils?categorie=cours&sub=langues" class="group card-hover animate-slide-up animate-delay-200 focus:outline-none focus:ring-2 focus:ring-sky-400" role="listitem" aria-labelledby="langues-card" aria-describedby="langues-desc">
+          <div class="flex flex-col items-center text-center mb-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-sky-100 to-sky-200 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300" aria-hidden="true">
+              <i class="fas fa-globe text-3xl text-sky-600" aria-hidden="true"></i>
+            </div>
+            <h3 id="langues-card" class="text-xl font-bold text-gray-900 group-hover:text-sky-600 transition-colors">Langues</h3>
+          </div>
+          <p id="langues-desc" class="text-gray-600 text-center text-sm mb-4">Anglais • Espagnol • Allemand • Chinois</p>
+          <div class="text-center">
+            <span class="inline-block px-4 py-2 bg-sky-50 text-sky-600 rounded-full text-sm font-semibold group-hover:bg-sky-600 group-hover:text-white transition-all duration-300">
+              Voir les tuteurs <span class="sr-only">pour Langues</span> <i class="fas fa-arrow-right ml-2" aria-hidden="true"></i>
+            </span>
+          </div>
+        </a>
+
+        <a href="/profils?categorie=cours&sub=programmation" class="group card-hover animate-slide-up animate-delay-300 focus:outline-none focus:ring-2 focus:ring-cyan-400" role="listitem" aria-labelledby="prog" aria-describedby="prog-desc">
+          <div class="flex flex-col items-center text-center mb-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-cyan-100 to-cyan-200 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300" aria-hidden="true">
+              <i class="fas fa-code text-3xl text-cyan-600" aria-hidden="true"></i>
+            </div>
+            <h3 id="prog" class="text-xl font-bold text-gray-900 group-hover:text-cyan-600 transition-colors">Programmation</h3>
+          </div>
+          <p id="prog-desc" class="text-gray-600 text-center text-sm mb-4">Python • JavaScript • Java • HTML/CSS</p>
+          <div class="text-center">
+            <span class="inline-block px-4 py-2 bg-cyan-50 text-cyan-600 rounded-full text-sm font-semibold group-hover:bg-cyan-600 group-hover:text-white transition-all duration-300">
+              Voir les tuteurs <span class="sr-only">pour Programmation</span> <i class="fas fa-arrow-right ml-2" aria-hidden="true"></i>
+            </span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Section Tech -->
+    <div id="tech" class="mb-16">
+      <div class="mb-8">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">
+          <i class="fas fa-laptop text-pink-600 mr-3"></i> Services Informatiques
+        </h2>
+        <p class="text-gray-600">Assistance technique et maintenance pour vos appareils et logiciels</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <a href="/profils?categorie=depannage" class="group card-hover animate-slide-up">
+          <div class="flex flex-col items-center text-center mb-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-pink-100 to-pink-200 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+              <i class="fas fa-laptop text-3xl text-pink-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 group-hover:text-pink-600 transition-colors">Dépannage PC</h3>
+          </div>
+          <p class="text-gray-600 text-center text-sm mb-4">Réparation • Nettoyage • Optimisation • Installations</p>
+          <div class="text-center">
+            <span class="inline-block px-4 py-2 bg-pink-50 text-pink-600 rounded-full text-sm font-semibold group-hover:bg-pink-600 group-hover:text-white transition-all duration-300">
+              Voir les experts <i class="fas fa-arrow-right ml-2"></i>
+            </span>
+          </div>
+        </a>
+
+        <a href="/profils?categorie=depannage" class="group card-hover animate-slide-up animate-delay-100">
+          <div class="flex flex-col items-center text-center mb-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-rose-100 to-rose-200 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+              <i class="fas fa-mobile-alt text-3xl text-rose-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 group-hover:text-rose-600 transition-colors">Dépannage Mobile</h3>
+          </div>
+          <p class="text-gray-600 text-center text-sm mb-4">iPhone • Android • Réparation • Récupération données</p>
+          <div class="text-center">
+            <span class="inline-block px-4 py-2 bg-rose-50 text-rose-600 rounded-full text-sm font-semibold group-hover:bg-rose-600 group-hover:text-white transition-all duration-300">
+              Voir les experts <i class="fas fa-arrow-right ml-2"></i>
+            </span>
+          </div>
+        </a>
+
+        <a href="/profils?categorie=depannage" class="group card-hover animate-slide-up animate-delay-200">
+          <div class="flex flex-col items-center text-center mb-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-red-100 to-red-200 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+              <i class="fas fa-headset text-3xl text-red-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 group-hover:text-red-600 transition-colors">Support Technique</h3>
+          </div>
+          <p class="text-gray-600 text-center text-sm mb-4">Assistance • Configuration • Tutoriels • Installation logiciels</p>
+          <div class="text-center">
+            <span class="inline-block px-4 py-2 bg-red-50 text-red-600 rounded-full text-sm font-semibold group-hover:bg-red-600 group-hover:text-white transition-all duration-300">
+              Voir les experts <i class="fas fa-arrow-right ml-2"></i>
+            </span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Section Design -->
+    <div id="design" class="mb-16">
+      <div class="mb-8">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">
+          <i class="fas fa-paint-brush text-purple-600 mr-3"></i> Design & Créativité
+        </h2>
+        <p class="text-gray-600">Services créatifs et designs professionnels pour vos projets</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <a href="/profils?categorie=design" class="group card-hover animate-slide-up">
+          <div class="flex flex-col items-center text-center mb-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-purple-100 to-purple-200 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+              <i class="fas fa-paint-brush text-3xl text-purple-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors">Design Graphique</h3>
+          </div>
+          <p class="text-gray-600 text-center text-sm mb-4">Logos • Affiches • Flyers • Brochures</p>
+          <div class="text-center">
+            <span class="inline-block px-4 py-2 bg-purple-50 text-purple-600 rounded-full text-sm font-semibold group-hover:bg-purple-600 group-hover:text-white transition-all duration-300">
+              Voir les designers <i class="fas fa-arrow-right ml-2"></i>
+            </span>
+          </div>
+        </a>
+
+        <a href="/profils?categorie=design" class="group card-hover animate-slide-up animate-delay-100">
+          <div class="flex flex-col items-center text-center mb-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-violet-100 to-violet-200 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+              <i class="fas fa-vector-square text-3xl text-violet-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 group-hover:text-violet-600 transition-colors">Design Web</h3>
+          </div>
+          <p class="text-gray-600 text-center text-sm mb-4">UI/UX • Maquettes • Prototypes • Web design</p>
+          <div class="text-center">
+            <span class="inline-block px-4 py-2 bg-violet-50 text-violet-600 rounded-full text-sm font-semibold group-hover:bg-violet-600 group-hover:text-white transition-all duration-300">
+              Voir les designers <i class="fas fa-arrow-right ml-2"></i>
+            </span>
+          </div>
+        </a>
+
+        <a href="/profils?categorie=design" class="group card-hover animate-slide-up animate-delay-200">
+          <div class="flex flex-col items-center text-center mb-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-fuchsia-100 to-fuchsia-200 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+              <i class="fas fa-video text-3xl text-fuchsia-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 group-hover:text-fuchsia-600 transition-colors">Édition Vidéo</h3>
+          </div>
+          <p class="text-gray-600 text-center text-sm mb-4">Montage • Effets • Animations • Thumbnails YouTube</p>
+          <div class="text-center">
+            <span class="inline-block px-4 py-2 bg-fuchsia-50 text-fuchsia-600 rounded-full text-sm font-semibold group-hover:bg-fuchsia-600 group-hover:text-white transition-all duration-300">
+              Voir les créateurs <i class="fas fa-arrow-right ml-2"></i>
+            </span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Section Langues & Rédaction -->
+    <div id="langues" class="mb-16">
+      <div class="mb-8">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">
+          <i class="fas fa-language text-green-600 mr-3"></i> Traduction & Rédaction
+        </h2>
+        <p class="text-gray-600">Aide à la rédaction, traduction et correction professionnelles</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <a href="/profils?categorie=traduction" class="group card-hover animate-slide-up">
+          <div class="flex flex-col items-center text-center mb-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+              <i class="fas fa-language text-3xl text-green-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 group-hover:text-green-600 transition-colors">Traduction</h3>
+          </div>
+          <p class="text-gray-600 text-center text-sm mb-4">CV • Lettres • Documents • Professionnelle</p>
+          <div class="text-center">
+            <span class="inline-block px-4 py-2 bg-green-50 text-green-600 rounded-full text-sm font-semibold group-hover:bg-green-600 group-hover:text-white transition-all duration-300">
+              Voir les traducteurs <i class="fas fa-arrow-right ml-2"></i>
+            </span>
+          </div>
+        </a>
+
+        <a href="/profils?categorie=traduction" class="group card-hover animate-slide-up animate-delay-100">
+          <div class="flex flex-col items-center text-center mb-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+              <i class="fas fa-pen-fancy text-3xl text-emerald-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 group-hover:text-emerald-600 transition-colors">Rédaction</h3>
+          </div>
+          <p class="text-gray-600 text-center text-sm mb-4">Essais • Articles • Rédaction académique</p>
+          <div class="text-center">
+            <span class="inline-block px-4 py-2 bg-emerald-50 text-emerald-600 rounded-full text-sm font-semibold group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300">
+              Voir les rédacteurs <i class="fas fa-arrow-right ml-2"></i>
+            </span>
+          </div>
+        </a>
+
+        <a href="/profils?categorie=traduction" class="group card-hover animate-slide-up animate-delay-200">
+          <div class="flex flex-col items-center text-center mb-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-teal-100 to-teal-200 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+              <i class="fas fa-check-circle text-3xl text-teal-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 group-hover:text-teal-600 transition-colors">Correction</h3>
+          </div>
+          <p class="text-gray-600 text-center text-sm mb-4">Relecture • Grammaire • Orthographe • Style</p>
+          <div class="text-center">
+            <span class="inline-block px-4 py-2 bg-teal-50 text-teal-600 rounded-full text-sm font-semibold group-hover:bg-teal-600 group-hover:text-white transition-all duration-300">
+              Voir les correcteurs <i class="fas fa-arrow-right ml-2"></i>
+            </span>
+          </div>
+        </a>
+
+        <a href="/profils?categorie=traduction" class="group card-hover animate-slide-up animate-delay-300">
+          <div class="flex flex-col items-center text-center mb-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-cyan-100 to-cyan-200 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+              <i class="fas fa-book-open text-3xl text-cyan-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 group-hover:text-cyan-600 transition-colors">Assistance Scolaire</h3>
+          </div>
+          <p class="text-gray-600 text-center text-sm mb-4">Aide aux devoirs • Mémoires • Thèses</p>
+          <div class="text-center">
+            <span class="inline-block px-4 py-2 bg-cyan-50 text-cyan-600 rounded-full text-sm font-semibold group-hover:bg-cyan-600 group-hover:text-white transition-all duration-300">
+              Voir les assistants <i class="fas fa-arrow-right ml-2"></i>
+            </span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- CTA Section -->
+  <section class="bg-gradient-to-r from-sky-600 to-sky-700 text-white py-16 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+      <div class="absolute top-0 right-0 w-96 h-96 bg-white rounded-full mix-blend-multiply filter blur-3xl"></div>
+    </div>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+      <h2 class="text-3xl md:text-4xl font-bold mb-4">Vous avez des compétences à partager ?</h2>
+      <p class="text-xl text-sky-100 mb-8">Proposez vos services et gagnez de l'argent en aidant d'autres étudiants !</p>
+      <a href="/proposer" class="inline-block px-8 py-4 bg-white text-sky-600 hover:bg-gray-100 font-bold rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
+        <i class="fas fa-plus mr-2"></i> Proposer un service maintenant
+      </a>
+    </div>
+  </section>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

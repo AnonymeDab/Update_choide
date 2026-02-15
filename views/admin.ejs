@@ -127,17 +127,26 @@
                   <td class="py-4 px-4 text-center">
                     <div class="flex gap-2 justify-center">
                       <% if (!user.isAdmin) { %>
-                        <a href="/admin/promote/<%= user._id %>" class="btn btn-sm bg-pink-600 hover:bg-pink-700 text-white" title="Promouvoir admin">
-                          <i class="fas fa-crown"></i>
-                        </a>
+                        <form action="/admin/promote/<%= user._id %>" method="POST" style="display:inline;" onsubmit="handleAdminAction(event)">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <button type="submit" class="btn btn-sm bg-pink-600 hover:bg-pink-700 text-white" title="Promouvoir admin">
+                            <i class="fas fa-crown"></i>
+                          </button>
+                        </form>
                       <% } else { %>
-                        <a href="/admin/demote/<%= user._id %>" class="btn btn-sm bg-yellow-600 hover:bg-yellow-700 text-white" title="Retirer les droits admin">
-                          <i class="fas fa-times"></i>
-                        </a>
+                        <form action="/admin/demote/<%= user._id %>" method="POST" style="display:inline;" onsubmit="handleAdminAction(event)">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <button type="submit" class="btn btn-sm bg-yellow-600 hover:bg-yellow-700 text-white" title="Retirer les droits admin">
+                            <i class="fas fa-times"></i>
+                          </button>
+                        </form>
                       <% } %>
-                      <a href="#" onclick="if(confirm('Êtes-vous sûr de supprimer cet utilisateur ?')) { window.location.href='/admin/delete/<%= user._id %>'; return false; }" class="btn btn-sm bg-red-600 hover:bg-red-700 text-white" title="Supprimer">
-                        <i class="fas fa-trash"></i>
-                      </a>
+                      <form action="/admin/delete/<%= user._id %>" method="POST" style="display:inline;" onsubmit="return confirm('Êtes-vous sûr de supprimer cet utilisateur ?') && handleAdminAction(event)">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button type="submit" class="btn btn-sm bg-red-600 hover:bg-red-700 text-white" title="Supprimer">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </form>
                     </div>
                   </td>
                 </tr>
@@ -196,10 +205,67 @@
 
   <script src="modern.js"></script>
   <script>
-    // Optionnel : ajouter des scripts pour les actions admin
-    document.addEventListener('DOMContentLoaded', function() {
-      console.log('✅ Panneau admin chargé');
-    });
+    // Fonction pour gérer les actions admin avec refresh
+    async function handleAdminAction(event) {
+      event.preventDefault();
+      const form = event.target;
+      const url = form.action;
+      const csrf = form.querySelector('input[name="_csrf"]').value;
+      
+      try {
+        // Afficher un indicateur de chargement
+        const button = form.querySelector('button');
+        const originalHTML = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        button.disabled = true;
+        
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrf
+          },
+          body: JSON.stringify({ _csrf: csrf })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          // Afficher notification de succès
+          showNotification(data.message, 'success');
+          // Recharger la page après 1 seconde
+          setTimeout(() => location.reload(), 1000);
+        } else {
+          showNotification(data.message || 'Erreur lors de l\'action', 'error');
+          button.innerHTML = originalHTML;
+          button.disabled = false;
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+        showNotification('Erreur lors de l\'action', 'error');
+        const button = form.querySelector('button');
+        button.disabled = false;
+      }
+    }
+    
+    // Fonction notification
+    function showNotification(message, type = 'success') {
+      const notification = document.createElement('div');
+      notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg text-white z-50 ${
+        type === 'success' ? 'bg-green-500' : 'bg-red-500'
+      }`;
+      notification.innerHTML = `
+        <div class="flex items-center gap-2">
+          <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+          <span>${message}</span>
+        </div>
+      `;
+      document.body.appendChild(notification);
+      setTimeout(() => notification.remove(), 3000);
+    }
+    
+    // Optionnel : Auto-refresh chaque 30 secondes
+    // setInterval(() => location.reload(), 30000);
   </script>
 </body>
 </html>

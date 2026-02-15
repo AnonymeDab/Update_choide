@@ -13,7 +13,9 @@
     "register": "Sign Up",
     "logout": "Logout",
     "account": "My Account",
-    "admin": "Admin"
+    "admin": "Admin",
+    "contact": "Contact",
+    "legal": "Legal Notice"
   },
   "auth": {
     "email": "Email Address",
@@ -34,7 +36,7 @@
     "register_error": "Registration error",
     "email_required": "Email is required",
     "password_required": "Password is required",
-    "password_min": "Password must be at least 8 characters",
+    "password_min": "Password must be at least 1 character",
     "username_required": "Username is required",
     "welcome": "Welcome! Sign in to your account",
     "create_account": "Create your ChouAide account",
@@ -122,5 +124,8 @@
     "back_home": "Back to home",
     "fast": "Fast & Simple",
     "secure": "Secure",
-    "community": "Community"
+    "community": "Community",
+    "all_rights_reserved": "All rights reserved.",
+    "made_with_love": "Made with",
+    "for_students": "for students"
   }
